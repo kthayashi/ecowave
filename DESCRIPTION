@@ -7,6 +7,8 @@ Description: Conduct numerical simulation and analysis of integrodifference
     equations for the spatial population dynamics of ecological invasions
     and ecotones, wherein population spread manifests as traveling waves.
 License: 
+URL: https://github.com/kthayashi/ecowave
+BugReports: https://github.com/kthayashi/ecowave/issues
 Depends:
     R (>= 4.1.0)
 Encoding: UTF-8
