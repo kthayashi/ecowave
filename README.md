@@ -1,11 +1,13 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# ecowave: Simulate Ecotones as Traveling Population Waves
+# ecowave
 
 <!-- badges: start -->
 
 <!-- badges: end -->
+
+## Simulate ecotones as traveling population waves
 
 Conduct numerical simulation and analysis of integrodifference equations
 for the spatial population dynamics of ecological invasions and

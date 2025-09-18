@@ -13,10 +13,12 @@ knitr::opts_chunk$set(
 )
 ```
 
-# ecowave: Simulate Ecotones as Traveling Population Waves
+# ecowave
 
 <!-- badges: start -->
 <!-- badges: end -->
+
+## Simulate ecotones as traveling population waves
 
 Conduct numerical simulation and analysis of integrodifference equations for the spatial population dynamics of ecological invasions and ecotones, in which population spread manifests as traveling waves.
 
