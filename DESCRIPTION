@@ -1,16 +1,16 @@
 Package: ecowave
 Title: Simulate Ecotones as Traveling Population Waves
 Version: 0.0.0.9000
-Authors@R: person(c("Kenji", "T."), "Hayashi", , "kenji.hayashi@rice.edu",
-    role = c("aut", "cre"), comment = c(ORCID = "0000-0002-7598-1865"))
-Description: Conduct numerical simulation and analysis of integrodifference
-    equations for the spatial population dynamics of ecological invasions
-    and ecotones, in which population spread manifests as traveling waves.
+Authors@R: 
+    person(c("Kenji", "T."), "Hayashi", , "kenji.hayashi@rice.edu", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-7598-1865"))
+Description: Conduct numerical simulation and analysis of
+    integrodifference equations for the spatial population dynamics of
+    ecological invasions and ecotones, in which population spread
+    manifests as traveling waves.
 License: 
 URL: https://github.com/kthayashi/ecowave
 BugReports: https://github.com/kthayashi/ecowave/issues
-Depends:
-    R (>= 4.1.0)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
