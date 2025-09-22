@@ -11,8 +11,10 @@ Description: Conduct numerical simulation and analysis of
 License: 
 URL: https://github.com/kthayashi/ecowave
 BugReports: https://github.com/kthayashi/ecowave/issues
+Depends:
+    R (>= 4.1.0)
+Imports: 
+    checkmate
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
-Imports: 
-    checkmate
