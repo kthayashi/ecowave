@@ -11,13 +11,24 @@ ecowave_model(N1, N2, params = list())
 
 \item{N2}{An expression for the density of species 2.}
 
-\item{params}{A named list that gives the length or dimensions of parameters.}
+\item{params}{A named list of default parameter values (see Details).}
 }
 \value{
 An object of class \code{ecowave_model}.
 }
 \description{
 Create an \code{ecowave} population growth model
+}
+\details{
+Parameters should be given 'null' default values that will effectively
+eliminate them and their corresponding species from the model.
+}
+\examples{
+geometric <- ecowave_model(
+  N1 = r1*N1,
+  N2 = r2*N2,
+  params = list(r1 = 0, r2 = 0)
+)
 }
 \seealso{
 \link{ecowave_models}

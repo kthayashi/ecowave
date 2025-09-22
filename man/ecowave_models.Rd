@@ -33,3 +33,6 @@ N_2 = \lambda_2 N_2 / [1 + \beta_2 (\alpha_2 N_1 + N_2)]
 }
 }
 }
+\seealso{
+\code{\link[=ecowave_model]{ecowave_model()}}
+}
