@@ -28,6 +28,9 @@ growth <- function(N, params, model) {
     identical.to = c("N1", "N2")
   )
 
+  len_N <- unlist(lapply(N, length), use.names = FALSE)
+  checkmate::assert_true(len_N[1] == len_N[2])
+
   checkmate::assert_list(
     params,
     types = "numeric",
@@ -39,9 +42,6 @@ growth <- function(N, params, model) {
     type = "unique",
     permutation.of = names(attr(model, "params"))
   )
-
-  len_N <- unlist(lapply(N, length), use.names = FALSE)
-  checkmate::assert_true(len_N[1] == len_N[2])
 
   len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params %in% c(1, len_N[1])))

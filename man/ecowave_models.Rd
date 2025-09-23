@@ -20,16 +20,16 @@ Population growth models
 \subsection{Beverton-Holt model}{
 
 \eqn{
-N_1 = \lambda_1 N_1 / (1 + \alpha_{11} N_1 + \alpha_{12} N_2) \\
-N_2 = \lambda_2 N_2 / (1 + \alpha_{21} N_1 + \alpha_{22} N_2)
+N_{1,t+1} = \lambda_1 N_{1,t} / (1 + \alpha_{11} N_{1,t} + \alpha_{12} N_{2,t}) \\
+N_{2,t+1} = \lambda_2 N_{2,t} / (1 + \alpha_{21} N_{1,t} + \alpha_{22} N_{2,t})
 }
 }
 
 \subsection{Beverton-Holt model (alternative parameterization)}{
 
 \eqn{
-N_1 = \lambda_1 N_1 / [1 + \beta_1 (N_1 + \alpha_1 N_2)] \\
-N_2 = \lambda_2 N_2 / [1 + \beta_2 (\alpha_2 N_1 + N_2)]
+N_{1,t+1} = \lambda_1 N_{1,t} / [1 + \beta_1 (N_{1,t} + \alpha_1 N_{2,t})] \\
+N_{2,t+1} = \lambda_2 N_{2,t} / [1 + \beta_2 (\alpha_2 N_{1,t} + N_{2,t})]
 }
 }
 }
