@@ -95,13 +95,16 @@ new_ecowave_model <- function(x = list(), params = list()) {
 #' @noRd
 validate_ecowave_model <- function(x) {
   checkmate::assert_list(x, len = 2)
+
   checkmate::assert_names(
     names(x),
     type = "unique",
     identical.to = c("N1", "N2")
   )
 
-  ilapply(attr(x, "params"), \(i) checkmate::assert_numeric(i, len = 1))
+  len_params <- unlist(lapply(attr(x, "params"), length), use.names = FALSE)
+  checkmate::assert_true(all(len_params == 1))
+
   params <- names(attr(x, "params"))
   vars <- unique(unlist(lapply(x, all.vars), use.names = FALSE))
   checkmate::assert_names(
@@ -120,5 +123,9 @@ validate_ecowave_model <- function(x) {
 #'
 #' @export
 print.ecowave_model <- function(x, ...) {
-  cat(paste(names(x), "=", x, collapse = "\n"))
+  if (length(x) > 0) {
+    cat(paste(names(x), "=", x, collapse = "\n"))
+  } else {
+    print.default(x)
+  }
 }

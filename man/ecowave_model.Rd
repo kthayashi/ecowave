@@ -25,8 +25,8 @@ eliminate them and their corresponding species from the model.
 }
 \examples{
 geometric <- ecowave_model(
-  N1 = r1*N1,
-  N2 = r2*N2,
+  N1 = r1 * N1,
+  N2 = r2 * N2,
   params = list(r1 = 0, r2 = 0)
 )
 }
