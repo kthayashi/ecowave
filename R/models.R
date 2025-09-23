@@ -1,4 +1,4 @@
-#' `ecowave` population growth models
+#' Population growth models
 #'
 #' @returns An object of class `ecowave_model`.
 #' @seealso [ecowave_model()]
@@ -45,7 +45,7 @@ beverton_holt_alt <- function() {
   )
 }
 
-#' Create an `ecowave` population growth model
+#' Create a population growth model
 #'
 #' @param N1 An expression for the density of species 1.
 #' @param N2 An expression for the density of species 2.

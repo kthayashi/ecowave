@@ -4,7 +4,7 @@
 \alias{ecowave_models}
 \alias{beverton_holt}
 \alias{beverton_holt_alt}
-\title{\code{ecowave} population growth models}
+\title{Population growth models}
 \usage{
 beverton_holt()
 
@@ -14,7 +14,7 @@ beverton_holt_alt()
 An object of class \code{ecowave_model}.
 }
 \description{
-\code{ecowave} population growth models
+Population growth models
 }
 \details{
 \subsection{Beverton-Holt model}{

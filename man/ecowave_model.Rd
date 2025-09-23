@@ -2,7 +2,7 @@
 % Please edit documentation in R/models.R
 \name{ecowave_model}
 \alias{ecowave_model}
-\title{Create an \code{ecowave} population growth model}
+\title{Create a population growth model}
 \usage{
 ecowave_model(N1, N2, params = list())
 }
@@ -17,7 +17,7 @@ ecowave_model(N1, N2, params = list())
 An object of class \code{ecowave_model}.
 }
 \description{
-Create an \code{ecowave} population growth model
+Create a population growth model
 }
 \details{
 Parameters should be given 'null' default values that will effectively
