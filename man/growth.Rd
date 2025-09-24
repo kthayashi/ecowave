@@ -4,7 +4,7 @@
 \alias{growth}
 \title{Compute population growth}
 \usage{
-growth(N, params, model)
+growth(N, params = list(), model)
 }
 \arguments{
 \item{N}{A named list of densities of species 1 (\code{N1}) and species 2 (\code{N2}).}

@@ -17,7 +17,7 @@
 #' )
 #'
 #' growth(N = N, params = params, model = beverton_holt())
-growth <- function(N, params, model) {
+growth <- function(N, params = list(), model) {
   checkmate::assert_class(model, classes = "ecowave_model")
 
   checkmate::assert_list(N, types = "numeric", len = 2)
@@ -37,11 +37,13 @@ growth <- function(N, params, model) {
     len = length(attr(model, "params"))
   )
 
-  checkmate::assert_names(
-    names(params),
-    type = "unique",
-    permutation.of = names(attr(model, "params"))
-  )
+  if (length(params) > 0) {
+    checkmate::assert_names(
+      names(params),
+      type = "unique",
+      permutation.of = names(attr(model, "params"))
+    )
+  }
 
   len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params %in% c(1, len_N[1])))
