@@ -46,5 +46,5 @@ growth <- function(N, params, model) {
   len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params %in% c(1, len_N[1])))
 
-  lapply(model, \(x) with(c(N, params), eval(x)))
+  lapply(model, \(x) eval(x, c(N, params)))
 }

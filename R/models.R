@@ -53,7 +53,7 @@ beverton_holt_alt <- function() {
 #'
 #' @details
 #' Parameters should be given 'null' default values that will effectively
-#' eliminate them and their corresponding species from the model.
+#' eliminate the corresponding species from the model.
 #'
 #' @returns An object of class `ecowave_model`.
 #' @seealso [ecowave_models]

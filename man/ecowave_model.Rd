@@ -21,7 +21,7 @@ Create a population growth model
 }
 \details{
 Parameters should be given 'null' default values that will effectively
-eliminate them and their corresponding species from the model.
+eliminate the corresponding species from the model.
 }
 \examples{
 geometric <- ecowave_model(
