@@ -45,6 +45,26 @@ beverton_holt_alt <- function() {
   )
 }
 
+#' @rdname ecowave_models
+#' @details
+#' ## Ricker model
+#'
+#' \eqn{
+#' N_{1,t+1} = \lambda_1 N_{1,t} e^{-\alpha_{11} N_{1,t} - \alpha_{12} N_{2,t}} \\
+#' N_{2,t+1} = \lambda_2 N_{2,t} e^{-\alpha_{21} N_{1,t} - \alpha_{22} N_{2,t}}
+#' }
+#' @export
+ricker <- function() {
+  ecowave_model(
+    N1 = lambda1 * N1 * exp(-alpha11 * N1 - alpha12 * N2),
+    N2 = lambda2 * N2 * exp(-alpha21 * N1 - alpha22 * N2),
+    params = list(
+      lambda1 = 0, alpha11 = 0, alpha12 = 0,
+      lambda2 = 0, alpha21 = 0, alpha22 = 0
+    )
+  )
+}
+
 #' Create a population growth model
 #'
 #' @param N1 An expression for the density of species 1.

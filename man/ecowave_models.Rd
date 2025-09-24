@@ -4,11 +4,14 @@
 \alias{ecowave_models}
 \alias{beverton_holt}
 \alias{beverton_holt_alt}
+\alias{ricker}
 \title{Population growth models}
 \usage{
 beverton_holt()
 
 beverton_holt_alt()
+
+ricker()
 }
 \value{
 An object of class \code{ecowave_model}.
@@ -30,6 +33,14 @@ N_{2,t+1} = \lambda_2 N_{2,t} / (1 + \alpha_{21} N_{1,t} + \alpha_{22} N_{2,t})
 \eqn{
 N_{1,t+1} = \lambda_1 N_{1,t} / [1 + \beta_1 (N_{1,t} + \alpha_1 N_{2,t})] \\
 N_{2,t+1} = \lambda_2 N_{2,t} / [1 + \beta_2 (\alpha_2 N_{1,t} + N_{2,t})]
+}
+}
+
+\subsection{Ricker model}{
+
+\eqn{
+N_{1,t+1} = \lambda_1 N_{1,t} e^{-\alpha_{11} N_{1,t} - \alpha_{12} N_{2,t}} \\
+N_{2,t+1} = \lambda_2 N_{2,t} e^{-\alpha_{21} N_{1,t} - \alpha_{22} N_{2,t}}
 }
 }
 }
