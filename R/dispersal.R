@@ -1,6 +1,6 @@
 #' Compute dispersal probabilities
 #'
-#' @param d A vector of distances for which to compute dispersal probabilities.
+#' @param d A vector of distances over which to compute dispersal probabilities.
 #' @param params A named list of parameter values.
 #' @param kernel An object of class `ecowave_kernel`.
 #'

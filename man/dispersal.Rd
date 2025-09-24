@@ -7,7 +7,7 @@
 dispersal(d, params = list(), kernel)
 }
 \arguments{
-\item{d}{A vector of distances for which to compute dispersal probabilities.}
+\item{d}{A vector of distances over which to compute dispersal probabilities.}
 
 \item{params}{A named list of parameter values.}
 
