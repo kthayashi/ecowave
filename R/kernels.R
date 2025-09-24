@@ -16,6 +16,15 @@ gaussian <- function() {
 
 #' @rdname ecowave_kernels
 #' @export
+exponential <- function() {
+  ecowave_kernel(
+    x = stats::dexp(abs(x), rate = rate),
+    params = list(rate = 1)
+  )
+}
+
+#' @rdname ecowave_kernels
+#' @export
 delta <- function() {
   ecowave_kernel(
     x = ifelse(x == 0, 1, 0),

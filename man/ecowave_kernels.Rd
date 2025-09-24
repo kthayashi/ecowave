@@ -3,10 +3,13 @@
 \name{ecowave_kernels}
 \alias{ecowave_kernels}
 \alias{gaussian}
+\alias{exponential}
 \alias{delta}
 \title{Dispersal kernels}
 \usage{
 gaussian()
+
+exponential()
 
 delta()
 }
