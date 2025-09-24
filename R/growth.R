@@ -18,7 +18,7 @@
 #'
 #' growth(N = N, params = params, model = beverton_holt())
 growth <- function(N, params, model) {
-  checkmate::assert_class(model, "ecowave_model")
+  checkmate::assert_class(model, classes = "ecowave_model")
 
   checkmate::assert_list(N, types = "numeric", len = 2)
 

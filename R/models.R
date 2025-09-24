@@ -124,7 +124,7 @@ validate_ecowave_model <- function(x) {
 #' @export
 print.ecowave_model <- function(x, ...) {
   if (length(x) > 0) {
-    cat(paste(names(x), "=", x, collapse = "\n"))
+    cat(paste(names(x), "=", lapply(x, deparse), collapse = "\n"))
   } else {
     print.default(x)
   }
