@@ -7,7 +7,7 @@ NULL
 
 #' @rdname ecowave_kernels
 #' @export
-gaussian <- function() {
+normal <- function() {
   ecowave_kernel(
     x = stats::dnorm(x, mean = 0, sd = sd),
     params = list(sd = 1)

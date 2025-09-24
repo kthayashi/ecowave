@@ -2,12 +2,12 @@
 % Please edit documentation in R/kernels.R
 \name{ecowave_kernels}
 \alias{ecowave_kernels}
-\alias{gaussian}
+\alias{normal}
 \alias{exponential}
 \alias{delta}
 \title{Dispersal kernels}
 \usage{
-gaussian()
+normal()
 
 exponential()
 
