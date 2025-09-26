@@ -2,16 +2,26 @@
 % Please edit documentation in R/models.R
 \name{ecowave_model}
 \alias{ecowave_model}
+\alias{ecowave_model_1sp}
+\alias{ecowave_model_2sp}
 \title{Create a population growth model}
 \usage{
-ecowave_model(N1, N2, params = list())
+ecowave_model(N = NULL, N1 = NULL, N2 = NULL, params = list(), n_sp)
+
+ecowave_model_1sp(N, params = list())
+
+ecowave_model_2sp(N1, N2, params = list())
 }
 \arguments{
-\item{N1}{An expression for the density of species 1.}
+\item{N}{An expression for population density.}
 
-\item{N2}{An expression for the density of species 2.}
+\item{N1}{An expression for population density of species 1.}
+
+\item{N2}{An expression for population density of species 2.}
 
 \item{params}{A named list of default parameter values (see Details).}
+
+\item{n_sp}{The number of species in the model (1 or 2).}
 }
 \value{
 An object of class \code{ecowave_model}.
@@ -24,10 +34,31 @@ Parameters should be given 'null' default values that will effectively
 eliminate the corresponding species from the model.
 }
 \examples{
-geometric <- ecowave_model(
-  N1 = r1 * N1,
-  N2 = r2 * N2,
-  params = list(r1 = 0, r2 = 0)
+# Geometric growth model
+geometric <- ecowave_model(N = r * N, params = list(r = 0), n_sp = 1)
+
+# or equivalently:
+geometric <- ecowave_model_1sp(N = r * N, params = list(r = 0))
+
+# Generalized Beverton-Holt model
+beverton_holt_generalized <- ecowave_model(
+  N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
+  N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
+  params = list(
+    lambda1 = 0, alpha11 = 0, alpha12 = 0, theta1 = 0,
+    lambda2 = 0, alpha21 = 0, alpha22 = 0, theta2 = 0
+  ),
+  n_sp = 2
+)
+
+# or equivalently:
+beverton_holt_generalized <- ecowave_model_2sp(
+  N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
+  N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
+  params = list(
+    lambda1 = 0, alpha11 = 0, alpha12 = 0, theta1 = 0,
+    lambda2 = 0, alpha21 = 0, alpha22 = 0, theta2 = 0
+  )
 )
 }
 \seealso{

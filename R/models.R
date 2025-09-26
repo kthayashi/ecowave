@@ -67,9 +67,11 @@ ricker <- function() {
 
 #' Create a population growth model
 #'
-#' @param N1 An expression for the density of species 1.
-#' @param N2 An expression for the density of species 2.
+#' @param N An expression for population density.
+#' @param N1 An expression for population density of species 1.
+#' @param N2 An expression for population density of species 2.
 #' @param params A named list of default parameter values (see Details).
+#' @param n_sp The number of species in the model (1 or 2).
 #'
 #' @details
 #' Parameters should be given 'null' default values that will effectively
@@ -80,17 +82,74 @@ ricker <- function() {
 #' @export
 #'
 #' @examples
-#' geometric <- ecowave_model(
-#'   N1 = r1 * N1,
-#'   N2 = r2 * N2,
-#'   params = list(r1 = 0, r2 = 0)
+#' # Geometric growth model
+#' geometric <- ecowave_model(N = r * N, params = list(r = 0), n_sp = 1)
+#'
+#' # or equivalently:
+#' geometric <- ecowave_model_1sp(N = r * N, params = list(r = 0))
+#'
+#' # Generalized Beverton-Holt model
+#' beverton_holt_generalized <- ecowave_model(
+#'   N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
+#'   N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
+#'   params = list(
+#'     lambda1 = 0, alpha11 = 0, alpha12 = 0, theta1 = 0,
+#'     lambda2 = 0, alpha21 = 0, alpha22 = 0, theta2 = 0
+#'   ),
+#'   n_sp = 2
 #' )
-ecowave_model <- function(N1, N2, params = list()) {
+#'
+#' # or equivalently:
+#' beverton_holt_generalized <- ecowave_model_2sp(
+#'   N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
+#'   N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
+#'   params = list(
+#'     lambda1 = 0, alpha11 = 0, alpha12 = 0, theta1 = 0,
+#'     lambda2 = 0, alpha21 = 0, alpha22 = 0, theta2 = 0
+#'   )
+#' )
+ecowave_model <- function(N = NULL,
+                          N1 = NULL,
+                          N2 = NULL,
+                          params = list(),
+                          n_sp) {
+  checkmate::assert_choice(n_sp, choices = c(1, 2))
+
+  if (n_sp == 1) {
+    expr <- substitute(N)
+    checkmate::assert_false(is.null(expr))
+
+    x <- list(N = expr)
+    validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 1))
+  } else {
+    expr1 <- substitute(N1)
+    checkmate::assert_false(is.null(expr1))
+
+    expr2 <- substitute(N2)
+    checkmate::assert_false(is.null(expr2))
+
+    x <- list(N1 = expr1, N2 = expr2)
+    validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 2))
+  }
+}
+
+#' @rdname ecowave_model
+#' @export
+ecowave_model_1sp <- function(N, params = list()) {
+  checkmate::assert_false(missing(N))
+
+  x <- list(N = substitute(N))
+  validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 1))
+}
+
+#' @rdname ecowave_model
+#' @export
+ecowave_model_2sp <- function(N1, N2, params = list()) {
   checkmate::assert_false(missing(N1))
   checkmate::assert_false(missing(N2))
 
   x <- list(N1 = substitute(N1), N2 = substitute(N2))
-  validate_ecowave_model(new_ecowave_model(x, params = params))
+  validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 2))
 }
 
 #' Construct an object of class `ecowave_model`
@@ -100,11 +159,12 @@ ecowave_model <- function(N1, N2, params = list()) {
 #'
 #' @returns An object of class `ecowave_model`.
 #' @noRd
-new_ecowave_model <- function(x = list(), params = list()) {
+new_ecowave_model <- function(x = list(), params = list(), n_sp = numeric()) {
   checkmate::assert_list(x, types = "call")
   checkmate::assert_list(params, types = "numeric")
+  checkmate::assert_numeric(n_sp)
 
-  structure(x, class = c("ecowave_model", "list"), params = params)
+  structure(x, class = c("ecowave_model", "list"), params = params, n_sp = n_sp)
 }
 
 #' Validate an object of class `ecowave_model`
@@ -114,21 +174,25 @@ new_ecowave_model <- function(x = list(), params = list()) {
 #' @returns `x`, if valid.
 #' @noRd
 validate_ecowave_model <- function(x) {
-  checkmate::assert_list(x, len = 2)
+  n_sp <- attr(x, "n_sp")
+  checkmate::assert_choice(n_sp, choices = c(1, 2))
 
+  checkmate::assert_list(x, len = n_sp)
+
+  lhs <- if (n_sp == 1) "N" else c("N1", "N2")
   checkmate::assert_names(
     names(x),
     type = "unique",
-    identical.to = c("N1", "N2")
+    identical.to = lhs
   )
 
-  len_params <- unlist(lapply(attr(x, "params"), length), use.names = FALSE)
+  params <- attr(x, "params")
+  len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params == 1))
 
-  params <- names(attr(x, "params"))
   vars <- unique(unlist(lapply(x, all.vars), use.names = FALSE))
   checkmate::assert_names(
-    c(params, "N1", "N2"),
+    c(names(params), lhs),
     type = "unique",
     permutation.of = vars
   )
