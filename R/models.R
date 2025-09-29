@@ -160,11 +160,7 @@ ricker <- function(n_sp) {
 #'     lambda2 = 0, alpha21 = 0, alpha22 = 0, theta2 = 0
 #'   )
 #' )
-ecowave_model <- function(N = NULL,
-                          N1 = NULL,
-                          N2 = NULL,
-                          params = list(),
-                          n_sp) {
+ecowave_model <- function(N = NULL, N1 = NULL, N2 = NULL, params, n_sp) {
   checkmate::assert_choice(n_sp, choices = c(1, 2))
 
   if (n_sp == 1) {
@@ -187,7 +183,7 @@ ecowave_model <- function(N = NULL,
 
 #' @rdname ecowave_model
 #' @export
-ecowave_model_1sp <- function(N, params = list()) {
+ecowave_model_1sp <- function(N, params) {
   checkmate::assert_false(missing(N))
 
   x <- list(N = substitute(N))
@@ -196,7 +192,7 @@ ecowave_model_1sp <- function(N, params = list()) {
 
 #' @rdname ecowave_model
 #' @export
-ecowave_model_2sp <- function(N1, N2, params = list()) {
+ecowave_model_2sp <- function(N1, N2, params) {
   checkmate::assert_false(missing(N1))
   checkmate::assert_false(missing(N2))
 

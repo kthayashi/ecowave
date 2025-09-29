@@ -6,11 +6,11 @@
 \alias{ecowave_model_2sp}
 \title{Create a population growth model}
 \usage{
-ecowave_model(N = NULL, N1 = NULL, N2 = NULL, params = list(), n_sp)
+ecowave_model(N = NULL, N1 = NULL, N2 = NULL, params, n_sp)
 
-ecowave_model_1sp(N, params = list())
+ecowave_model_1sp(N, params)
 
-ecowave_model_2sp(N1, N2, params = list())
+ecowave_model_2sp(N1, N2, params)
 }
 \arguments{
 \item{N}{An expression for population density.}
