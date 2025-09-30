@@ -237,15 +237,15 @@ validate_ecowave_model <- function(x) {
   params <- attr(x, "params")
   checkmate::assert_list(params, types = "numeric", names = "unique")
 
-  len_params <- unlist(lapply(params, length), use.names = FALSE)
-  checkmate::assert_true(all(len_params == 1))
-
   vars <- unique(unlist(lapply(x, all.vars), use.names = FALSE))
   checkmate::assert_names(
     c(names(params), lhs),
     type = "unique",
     permutation.of = vars
   )
+
+  len_params <- unlist(lapply(params, length), use.names = FALSE)
+  checkmate::assert_true(all(len_params %in% c(1, max(len_params))))
 
   x
 }

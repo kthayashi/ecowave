@@ -1,7 +1,7 @@
 #' Access and replace default parameters
 #'
 #' @param x An object of class `ecowave_model` or `ecowave_kernel`.
-#' @param value A named list of parameter values. May be an unnamed list or
+#' @param value A named list of parameter values. Alternatively, a list or
 #' vector when replacing a subset of `params(x)`.
 #'
 #' @details
@@ -42,6 +42,13 @@ params <- function(x) {
 #' @rdname params
 #' @export
 #' @noRd
+`params[[<-` <- function(x, i, value) {
+  UseMethod("params[[<-")
+}
+
+#' @rdname params
+#' @export
+#' @noRd
 params.ecowave_model <- function(x) {
   attr(x, "params")
 }
@@ -65,6 +72,14 @@ params.ecowave_model <- function(x) {
 #' @rdname params
 #' @export
 #' @noRd
+`params[[<-.ecowave_model` <- function(x, i, value) {
+  attr(x, "params")[[i]] <- value
+  validate_ecowave_model(x)
+}
+
+#' @rdname params
+#' @export
+#' @noRd
 params.ecowave_kernel <- function(x) {
   attr(x, "params")
 }
@@ -82,6 +97,14 @@ params.ecowave_kernel <- function(x) {
 #' @noRd
 `params[<-.ecowave_kernel` <- function(x, i, value) {
   attr(x, "params")[i] <- value
+  validate_ecowave_kernel(x)
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params[[<-.ecowave_kernel` <- function(x, i, value) {
+  attr(x, "params")[[i]] <- value
   validate_ecowave_kernel(x)
 }
 

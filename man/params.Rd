@@ -12,7 +12,7 @@ params(x) <- value
 \arguments{
 \item{x}{An object of class \code{ecowave_model} or \code{ecowave_kernel}.}
 
-\item{value}{A named list of parameter values. May be an unnamed list or
+\item{value}{A named list of parameter values. Alternatively, a list or
 vector when replacing a subset of \code{params(x)}.}
 }
 \value{
