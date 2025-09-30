@@ -2,25 +2,40 @@
 % Please edit documentation in R/params.R
 \name{params}
 \alias{params}
-\title{Access and modify parameters of \verb{ecowave_*} objects}
+\alias{params<-}
+\title{Access and replace default parameters}
 \usage{
-params(x, ...)
+params(x)
+
+params(x) <- value
 }
 \arguments{
 \item{x}{An object of class \code{ecowave_model} or \code{ecowave_kernel}.}
 
-\item{...}{Optional name-value pairs of parameters to modify.}
+\item{value}{A named list of parameter values. May be an unnamed list or
+vector when replacing a subset of \code{params(x)}.}
 }
 \value{
-A named list of (optionally modified) default parameter values.
+A named list of parameter values.
 }
 \description{
-Access and modify parameters of \verb{ecowave_*} objects
+Access and replace default parameters
+}
+\details{
+\code{params()} is a generic function with methods defined for the following
+classes: \code{ecowave_model}, \code{ecowave_kernel}.
 }
 \examples{
-# Get default (or 'null') parameter values
-params(beverton_holt())
+# Get default parameters for a model
+params(beverton_holt(1))
 
-# Modify a subset of parameter values
-my_params <- params(beverton_holt(), lambda1 = 1.25, alpha11 = 0.1)
+# Modify default parameters for a model
+beverton_holt_1sp <- beverton_holt(1)
+params(beverton_holt_1sp)["lambda"] <- 2
+
+# or equivalently:
+beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+}
+\seealso{
+\code{\link[=modify_params]{modify_params()}}
 }

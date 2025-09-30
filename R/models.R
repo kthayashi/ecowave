@@ -225,7 +225,7 @@ validate_ecowave_model <- function(x) {
   n_sp <- attr(x, "n_sp")
   checkmate::assert_choice(n_sp, choices = c(1, 2))
 
-  checkmate::assert_list(x, len = n_sp)
+  checkmate::assert_list(x, types = "call", len = n_sp)
 
   lhs <- if (n_sp == 1) "N" else c("N1", "N2")
   checkmate::assert_names(
@@ -235,6 +235,8 @@ validate_ecowave_model <- function(x) {
   )
 
   params <- attr(x, "params")
+  checkmate::assert_list(params, types = "numeric", names = "unique")
+
   len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params == 1))
 
