@@ -38,18 +38,25 @@ species 2, respectively.
 }
 \examples{
 # Geometric growth model
-geometric <- ecowave_model(N = r * N, params = list(r = 0), n_sp = 1)
+geometric <- ecowave_model(
+  N = lambda * N,
+  params = list(lambda = 1.25),
+  n_sp = 1
+)
 
 # or equivalently:
-geometric <- ecowave_model_1sp(N = r * N, params = list(r = 0))
+geometric <- ecowave_model_1sp(
+  N = lambda * N,
+  params = list(lambda = 1.25)
+)
 
 # Generalized Beverton-Holt model
 beverton_holt_generalized <- ecowave_model(
   N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
   N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
   params = list(
-    lambda1 = 0, alpha11 = 0, alpha12 = 0, theta1 = 0,
-    lambda2 = 0, alpha21 = 0, alpha22 = 0, theta2 = 0
+    lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095, theta1 = 2,
+    lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
   ),
   n_sp = 2
 )
@@ -59,8 +66,8 @@ beverton_holt_generalized <- ecowave_model_2sp(
   N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
   N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
   params = list(
-    lambda1 = 0, alpha11 = 0, alpha12 = 0, theta1 = 0,
-    lambda2 = 0, alpha21 = 0, alpha22 = 0, theta2 = 0
+    lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095, theta1 = 2,
+    lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
   )
 )
 }
