@@ -19,9 +19,9 @@ Create a dispersal kernel
 }
 \details{
 The expression supplied to \code{x} must contain the variable \code{x}, which
-represents the distance over which to compute dispersal probability. This
-expression can be defined to return unstandardized kernels (i.e., those that
-do not necessarily sum to one).
+represents the distances over which to compute dispersal probabilities. This
+expression should be defined to return unstandardized kernels (i.e., those
+that do not necessarily sum to one).
 }
 \examples{
 # Uniform dispersal kernel
