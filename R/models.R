@@ -33,15 +33,15 @@ beverton_holt <- function(n_sp) {
   if (n_sp == 1) {
     ecowave_model_1sp(
       N = lambda * N / (1 + alpha * N),
-      params = list(lambda = 0, alpha = 0)
+      params = list(lambda = 1.25, alpha = 0.1)
     )
   } else {
     ecowave_model_2sp(
       N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2),
       N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2),
       params = list(
-        lambda1 = 0, alpha11 = 0, alpha12 = 0,
-        lambda2 = 0, alpha21 = 0, alpha22 = 0
+        lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095,
+        lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1
       )
     )
   }
@@ -68,15 +68,15 @@ beverton_holt_alt <- function(n_sp) {
   if (n_sp == 1) {
     ecowave_model_1sp(
       N = lambda * N / (1 + beta * N),
-      params = list(lambda = 0, beta = 0)
+      params = list(lambda = 1.25, beta = 0.1)
     )
   } else {
     ecowave_model_2sp(
       N1 = lambda1 * N1 / (1 + beta1 * (N1 + alpha1 * N2)),
       N2 = lambda2 * N2 / (1 + beta2 * (alpha2 * N1 + N2)),
       params = list(
-        lambda1 = 0, beta1 = 0, alpha1 = 0,
-        lambda2 = 0, beta2 = 0, alpha2 = 0
+        lambda1 = 1.25, beta1 = 0.1, alpha1 = 0.95,
+        lambda2 = 1.25, beta2 = 0.1, alpha2 = 1.05
       )
     )
   }
@@ -103,15 +103,15 @@ ricker <- function(n_sp) {
   if (n_sp == 1) {
     ecowave_model_1sp(
       N = lambda * N * exp(-alpha * N),
-      params = list(lambda = 0, alpha = 0)
+      params = list(lambda = 1.25, alpha = 0.1)
     )
   } else {
     ecowave_model_2sp(
       N1 = lambda1 * N1 * exp(-alpha11 * N1 - alpha12 * N2),
       N2 = lambda2 * N2 * exp(-alpha21 * N1 - alpha22 * N2),
       params = list(
-        lambda1 = 0, alpha11 = 0, alpha12 = 0,
-        lambda2 = 0, alpha21 = 0, alpha22 = 0
+        lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095,
+        lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1
       )
     )
   }
@@ -122,12 +122,8 @@ ricker <- function(n_sp) {
 #' @param N An expression for population density.
 #' @param N1 An expression for population density of species 1.
 #' @param N2 An expression for population density of species 2.
-#' @param params A named list of default parameter values (see Details).
+#' @param params A named list of default parameter values.
 #' @param n_sp The number of species in the model (1 or 2).
-#'
-#' @details
-#' Parameters should be given 'null' default values that will effectively
-#' eliminate the corresponding species from the model.
 #'
 #' @returns An object of class `ecowave_model`.
 #' @seealso [ecowave_models]

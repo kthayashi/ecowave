@@ -19,7 +19,7 @@ ecowave_model_2sp(N1, N2, params)
 
 \item{N2}{An expression for population density of species 2.}
 
-\item{params}{A named list of default parameter values (see Details).}
+\item{params}{A named list of default parameter values.}
 
 \item{n_sp}{The number of species in the model (1 or 2).}
 }
@@ -28,10 +28,6 @@ An object of class \code{ecowave_model}.
 }
 \description{
 Create a population growth model
-}
-\details{
-Parameters should be given 'null' default values that will effectively
-eliminate the corresponding species from the model.
 }
 \examples{
 # Geometric growth model
