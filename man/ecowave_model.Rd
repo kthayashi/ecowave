@@ -2,16 +2,26 @@
 % Please edit documentation in R/models.R
 \name{ecowave_model}
 \alias{ecowave_model}
+\alias{ecowave_model_1sp}
+\alias{ecowave_model_2sp}
 \title{Create a population growth model}
 \usage{
-ecowave_model(N1, N2, params = list())
+ecowave_model(N = NULL, N1 = NULL, N2 = NULL, params, n_sp)
+
+ecowave_model_1sp(N, params)
+
+ecowave_model_2sp(N1, N2, params)
 }
 \arguments{
-\item{N1}{An expression for the density of species 1.}
+\item{N}{An expression for population density.}
 
-\item{N2}{An expression for the density of species 2.}
+\item{N1}{An expression for population density of species 1.}
 
-\item{params}{A named list of default parameter values (see Details).}
+\item{N2}{An expression for population density of species 2.}
+
+\item{params}{A named list of default parameter values.}
+
+\item{n_sp}{The number of species in the model (1 or 2).}
 }
 \value{
 An object of class \code{ecowave_model}.
@@ -20,14 +30,45 @@ An object of class \code{ecowave_model}.
 Create a population growth model
 }
 \details{
-Parameters should be given 'null' default values that will effectively
-eliminate the corresponding species from the model.
+For single-species models, the expression supplied to \code{N} must contain the
+variable \code{N}, which represents population density. For two-species models,
+the expressions supplied to \code{N1} and \code{N2} must together contain the variables
+\code{N1} and \code{N2}, which represent the population densities of species 1 and
+species 2, respectively.
 }
 \examples{
+# Geometric growth model
 geometric <- ecowave_model(
-  N1 = r1 * N1,
-  N2 = r2 * N2,
-  params = list(r1 = 0, r2 = 0)
+  N = lambda * N,
+  params = list(lambda = 1.25),
+  n_sp = 1
+)
+
+# or equivalently:
+geometric <- ecowave_model_1sp(
+  N = lambda * N,
+  params = list(lambda = 1.25)
+)
+
+# Generalized Beverton-Holt model
+beverton_holt_generalized <- ecowave_model(
+  N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
+  N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
+  params = list(
+    lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095, theta1 = 2,
+    lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
+  ),
+  n_sp = 2
+)
+
+# or equivalently:
+beverton_holt_generalized <- ecowave_model_2sp(
+  N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
+  N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
+  params = list(
+    lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095, theta1 = 2,
+    lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
+  )
 )
 }
 \seealso{

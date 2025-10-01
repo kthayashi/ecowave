@@ -7,11 +7,14 @@
 \alias{ricker}
 \title{Population growth models}
 \usage{
-beverton_holt()
+beverton_holt(n_sp)
 
-beverton_holt_alt()
+beverton_holt_alt(n_sp)
 
-ricker()
+ricker(n_sp)
+}
+\arguments{
+\item{n_sp}{The number of species to be included in the model (1 or 2).}
 }
 \value{
 An object of class \code{ecowave_model}.
@@ -22,6 +25,12 @@ Population growth models
 \details{
 \subsection{Beverton-Holt model}{
 
+Single-species model:
+
+\eqn{N_{t+1} = \lambda N_t / (1 + \alpha N_t)}
+
+Two-species model:
+
 \eqn{
 N_{1,t+1} = \lambda_1 N_{1,t} / (1 + \alpha_{11} N_{1,t} + \alpha_{12} N_{2,t}) \\
 N_{2,t+1} = \lambda_2 N_{2,t} / (1 + \alpha_{21} N_{1,t} + \alpha_{22} N_{2,t})
@@ -29,6 +38,12 @@ N_{2,t+1} = \lambda_2 N_{2,t} / (1 + \alpha_{21} N_{1,t} + \alpha_{22} N_{2,t})
 }
 
 \subsection{Beverton-Holt model (alternative parameterization)}{
+
+Single-species model:
+
+\eqn{N_{t+1} = \lambda N_t / (1 + \beta N_t)}
+
+Two-species model:
 
 \eqn{
 N_{1,t+1} = \lambda_1 N_{1,t} / [1 + \beta_1 (N_{1,t} + \alpha_1 N_{2,t})] \\
@@ -38,11 +53,22 @@ N_{2,t+1} = \lambda_2 N_{2,t} / [1 + \beta_2 (\alpha_2 N_{1,t} + N_{2,t})]
 
 \subsection{Ricker model}{
 
+Single-species model:
+
+\eqn{N_{t+1} = \lambda N_t e^{-\alpha N_t}}
+
+Two-species model:
+
 \eqn{
 N_{1,t+1} = \lambda_1 N_{1,t} e^{-\alpha_{11} N_{1,t} - \alpha_{12} N_{2,t}} \\
 N_{2,t+1} = \lambda_2 N_{2,t} e^{-\alpha_{21} N_{1,t} - \alpha_{22} N_{2,t}}
 }
 }
+}
+\examples{
+# Get single- or two-species versions of a model
+beverton_holt(1)
+beverton_holt(2)
 }
 \seealso{
 \code{\link[=ecowave_model]{ecowave_model()}}

@@ -1,38 +1,153 @@
-#' Access and modify parameters of `ecowave_*` objects
+#' Access and replace default parameters
 #'
 #' @param x An object of class `ecowave_model` or `ecowave_kernel`.
-#' @param ... Optional name-value pairs of parameters to modify.
+#' @param value A named list of parameter values. Alternatively, a list or
+#' vector when replacing a subset of `params(x)`.
 #'
-#' @returns A named list of (optionally modified) default parameter values.
+#' @details
+#' `params()` is a generic function with methods defined for the following
+#' classes: `ecowave_model`, `ecowave_kernel`.
+#'
+#' @returns A named list of parameter values.
+#' @seealso [modify_params()]
 #' @export
 #'
 #' @examples
-#' # Get default (or 'null') parameter values
-#' params(beverton_holt())
+#' # Get default parameters for a model
+#' params(beverton_holt(1))
 #'
-#' # Modify a subset of parameter values
-#' my_params <- params(beverton_holt(), lambda1 = 1.25, alpha11 = 0.1)
-params <- function(x, ...) {
-  checkmate::check_multi_class(
+#' # Modify default parameters for a model
+#' beverton_holt_1sp <- beverton_holt(1)
+#' params(beverton_holt_1sp)["lambda"] <- 2
+#'
+#' # or equivalently:
+#' beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+params <- function(x) {
+  UseMethod("params")
+}
+
+#' @rdname params
+#' @export
+`params<-` <- function(x, value) {
+  UseMethod("params<-")
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params[<-` <- function(x, i, value) {
+  UseMethod("params[<-")
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params[[<-` <- function(x, i, value) {
+  UseMethod("params[[<-")
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+params.ecowave_model <- function(x) {
+  attr(x, "params")
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params<-.ecowave_model` <- function(x, value) {
+  attr(x, "params") <- as.list(value)
+  validate_ecowave_model(x)
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params[<-.ecowave_model` <- function(x, i, value) {
+  attr(x, "params")[i] <- value
+  validate_ecowave_model(x)
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params[[<-.ecowave_model` <- function(x, i, value) {
+  attr(x, "params")[[i]] <- value
+  validate_ecowave_model(x)
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+params.ecowave_kernel <- function(x) {
+  attr(x, "params")
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params<-.ecowave_kernel` <- function(x, value) {
+  attr(x, "params") <- as.list(value)
+  validate_ecowave_kernel(x)
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params[<-.ecowave_kernel` <- function(x, i, value) {
+  attr(x, "params")[i] <- value
+  validate_ecowave_kernel(x)
+}
+
+#' @rdname params
+#' @export
+#' @noRd
+`params[[<-.ecowave_kernel` <- function(x, i, value) {
+  attr(x, "params")[[i]] <- value
+  validate_ecowave_kernel(x)
+}
+
+#' Modify default parameters
+#'
+#' @param x An object of class `ecowave_model` or `ecowave_kernel`.
+#' @param ... Name-value pairs of parameters to modify.
+#'
+#' @returns An object of class `ecowave_model` or `ecowave_kernel` for which
+#' default parameters have been modified. If no parameters are supplied in `...`
+#' or if `x` has no parameters, `x` is returned as supplied.
+#' @seealso [params()]
+#' @export
+#'
+#' @examples
+#' # Modify default parameters for a model
+#' beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+modify_params <- function(x, ...) {
+  checkmate::assert_multi_class(
     x,
     classes = c("ecowave_model", "ecowave_kernel")
   )
 
+  params <- attr(x, "params")
   new_params <- list(...)
-  checkmate::assert_list(new_params, types = "numeric")
 
-  default_params <- attr(x, "params")
-  if (length(new_params) > 0) {
-    checkmate::assert_names(
-      names(new_params),
-      type = "unique",
-      subset.of = names(default_params)
-    )
+  if (length(params) == 0 | length(new_params) == 0) {
+    return(x)
   }
 
-  if (length(default_params) == 0) {
-    default_params
+  checkmate::assert_list(new_params, types = "numeric", names = "unique")
+
+  checkmate::assert_names(
+    names(new_params),
+    type = "unique",
+    subset.of = names(params)
+  )
+
+  attr(x, "params") <- utils::modifyList(params, new_params)
+
+  if (inherits(x, "ecowave_model")) {
+    validate_ecowave_model(x)
   } else {
-    utils::modifyList(default_params, new_params)
+    validate_ecowave_kernel(x)
   }
 }

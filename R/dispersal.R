@@ -1,42 +1,53 @@
 #' Compute dispersal probabilities
 #'
-#' @param d A vector of distances over which to compute dispersal probabilities.
-#' @param params A named list of parameter values.
+#' @param distances A numeric vector of distances over which to compute
+#' dispersal probabilities.
 #' @param kernel An object of class `ecowave_kernel`.
+#' @param params A named list of parameter values. If `NULL`, default parameters
+#' given by `params(kernel)` are used.
+#' @param standardize Logical: whether to standardize the dispersal kernel to
+#' sum to one. Default is `TRUE`.
 #'
-#' @returns A vector representing a discretized dispersal kernel (i.e., the
-#' standardized probability densities of dispersal) over distances `d`.
+#' @returns A numeric vector representing a discretized dispersal kernel over
+#' `distances`.
 #' @export
 #'
 #' @examples
-#' d <- seq(-5, 5, by = 0.1)
-#' params <- list(sd = 1)
-#' dispersal(d = d, params = params, kernel = normal())
-dispersal <- function(d, params = list(), kernel) {
+#' # Dispersal kernel with custom parameters
+#' distances <- seq(-5, 5, by = 0.1)
+#' params <- list(sd = 0.5)
+#' k <- dispersal(distances = distances, kernel = normal(), params = params)
+#' plot(distances, k, type = "b")
+#'
+#' # Normal probability densities with default parameters
+#' distances <- seq(-5, 5, by = 0.1)
+#' d <- dispersal(distances = distances, kernel = normal(), standardize = FALSE)
+#' plot(distances, d, type = "b")
+dispersal <- function(distances, kernel, params = NULL, standardize = TRUE) {
   checkmate::assert_class(kernel, classes = "ecowave_kernel")
 
-  checkmate::assert_numeric(d)
+  checkmate::assert_numeric(distances)
 
-  checkmate::assert_vector(d, strict = TRUE)
+  checkmate::assert_logical(standardize, len = 1)
 
-  checkmate::assert_list(
-    params,
-    types = "numeric",
-    len = length(attr(kernel, "params"))
-  )
-
-  if (length(params) > 0) {
-    checkmate::assert_names(
-      names(params),
-      type = "unique",
-      permutation.of = names(attr(kernel, "params"))
+  if (!is.null(params)) {
+    checkmate::assert_list(
+      params,
+      types = "numeric",
+      len = length(params(kernel)),
+      names = "unique"
     )
+
+    params(kernel) <- params
   }
 
-  len_d <- length(d)
-  len_params <- unlist(lapply(params, length), use.names = FALSE)
-  checkmate::assert_true(all(len_params %in% c(1, len_d)))
+  params <- params(kernel)
 
-  k <- eval(kernel, c(list(x = d), params))
-  k/sum(k)
+  k <- eval(kernel, c(list(x = distances), params))
+
+  if (standardize) {
+    k / sum(k)
+  } else {
+    k
+  }
 }
