@@ -59,11 +59,11 @@ growth <- function(N, model, params = NULL) {
   len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params %in% c(1, len_N[1])))
 
-  out <- lapply(model, \(x) eval(x, c(N, params)))
+  g <- lapply(model, \(x) eval(x, c(N, params)))
 
   if (n_sp == 1) {
-    unlist(out, use.names = FALSE)
+    unlist(g, use.names = FALSE)
   } else {
-    out
+    g
   }
 }
