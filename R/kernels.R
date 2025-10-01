@@ -9,7 +9,7 @@ NULL
 #' @export
 normal <- function() {
   ecowave_kernel(
-    x = stats::dnorm(x, mean = 0, sd = sd),
+    stats::dnorm(x, mean = 0, sd = sd),
     params = list(sd = 1)
   )
 }
@@ -18,7 +18,7 @@ normal <- function() {
 #' @export
 exponential <- function() {
   ecowave_kernel(
-    x = stats::dexp(abs(x), rate = rate),
+    stats::dexp(abs(x), rate = rate),
     params = list(rate = 1)
   )
 }
@@ -27,27 +27,30 @@ exponential <- function() {
 #' @export
 delta <- function() {
   ecowave_kernel(
-    x = ifelse(x == 0, 1, 0),
+    ifelse(x == 0, 1, 0),
     params = list()
   )
 }
 
 #' Create a dispersal kernel
 #'
-#' @param x An expression that defines the kernel (see Details).
+#' @param x An expression that defines the kernel.
 #' @param params A named list of default parameter values.
 #'
 #' @details
-#' Objects of class `ecowave_kernel` can be defined to return unstandardized
-#' kernels (i.e., do not necessarily sum to one).
+#' The expression supplied to `x` must contain the variable `x`, which
+#' represents the distance over which to compute dispersal probability. This
+#' expression can be defined to return unstandardized kernels (i.e., those that
+#' do not necessarily sum to one).
 #'
 #' @returns An object of class `ecowave_kernel`.
 #' @seealso [ecowave_kernels]
 #' @export
 #'
 #' @examples
+#' # Uniform dispersal kernel
 #' uniform <- ecowave_kernel(
-#'   x = stats::dunif(x, min = min, max = max),
+#'   stats::dunif(x, min = min, max = max),
 #'   params = list(min = -1, max = 1)
 #' )
 ecowave_kernel <- function(x, params = list()) {
@@ -76,16 +79,20 @@ new_ecowave_kernel <- function(x = call("function"), params = list()) {
 #' @returns `x`, if valid.
 #' @noRd
 validate_ecowave_kernel <- function(x) {
-  len_params <- unlist(lapply(attr(x, "params"), length), use.names = FALSE)
-  checkmate::assert_true(all(len_params == 1))
+  checkmate::assert_class(x, classes = "call")
 
-  params <- names(attr(x, "params"))
+  params <- attr(x, "params")
+  checkmate::assert_list(params, types = "numeric", names = "unique")
+
   vars <- all.vars(x)
   checkmate::assert_names(
-    c(params, "x"),
+    c(names(params), "x"),
     type = "unique",
     permutation.of = vars
   )
+
+  len_params <- unlist(lapply(params, length), use.names = FALSE)
+  checkmate::assert_true(all(len_params == 1))
 
   x
 }
@@ -97,9 +104,9 @@ validate_ecowave_kernel <- function(x) {
 #'
 #' @export
 print.ecowave_kernel <- function(x, ...) {
-  if (x != new_ecowave_kernel()) {
-    cat(deparse(x))
-  } else {
+  if (identical(x, new_ecowave_kernel())) {
     print.default(x)
+  } else {
+    cat(deparse(x))
   }
 }

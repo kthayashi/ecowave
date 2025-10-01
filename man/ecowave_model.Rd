@@ -29,6 +29,13 @@ An object of class \code{ecowave_model}.
 \description{
 Create a population growth model
 }
+\details{
+For single-species models, the expression supplied to \code{N} must contain the
+variable \code{N}, which represents population density. For two-species models,
+the expressions supplied to \code{N1} and \code{N2} must together contain the variables
+\code{N1} and \code{N2}, which represent the population densities of species 1 and
+species 2, respectively.
+}
 \examples{
 # Geometric growth model
 geometric <- ecowave_model(N = r * N, params = list(r = 0), n_sp = 1)

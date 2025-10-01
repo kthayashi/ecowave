@@ -7,7 +7,7 @@
 ecowave_kernel(x, params = list())
 }
 \arguments{
-\item{x}{An expression that defines the kernel (see Details).}
+\item{x}{An expression that defines the kernel.}
 
 \item{params}{A named list of default parameter values.}
 }
@@ -18,12 +18,15 @@ An object of class \code{ecowave_kernel}.
 Create a dispersal kernel
 }
 \details{
-Objects of class \code{ecowave_kernel} can be defined to return unstandardized
-kernels (i.e., do not necessarily sum to one).
+The expression supplied to \code{x} must contain the variable \code{x}, which
+represents the distance over which to compute dispersal probability. This
+expression can be defined to return unstandardized kernels (i.e., those that
+do not necessarily sum to one).
 }
 \examples{
+# Uniform dispersal kernel
 uniform <- ecowave_kernel(
-  x = stats::dunif(x, min = min, max = max),
+  stats::dunif(x, min = min, max = max),
   params = list(min = -1, max = 1)
 )
 }

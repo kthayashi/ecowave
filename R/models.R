@@ -125,6 +125,13 @@ ricker <- function(n_sp) {
 #' @param params A named list of default parameter values.
 #' @param n_sp The number of species in the model (1 or 2).
 #'
+#' @details
+#' For single-species models, the expression supplied to `N` must contain the
+#' variable `N`, which represents population density. For two-species models,
+#' the expressions supplied to `N1` and `N2` must together contain the variables
+#' `N1` and `N2`, which represent the population densities of species 1 and
+#' species 2, respectively.
+#'
 #' @returns An object of class `ecowave_model`.
 #' @seealso [ecowave_models]
 #' @export
