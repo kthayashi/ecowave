@@ -13,7 +13,7 @@ simulate_IDE <- function(model,
                          params_kernel_sp2 = params_kernel_sp1,
                          init_sp1 = init,
                          init_sp2 = init_sp1) {
-  # Setup ----------------------------------------------------------------------
+  ##### Setup #####
 
   checkmate::assert_class(model, classes = "ecowave_model")
   checkmate::assert_numeric(diameter, lower = 0, len = 1)
@@ -30,7 +30,7 @@ simulate_IDE <- function(model,
   # Check the number of species to be simulated
   n_sp <- attr(model, "n_sp")
 
-  # Single-species simulation --------------------------------------------------
+  ##### Single-species simulation #####
 
   if (n_sp == 1) {
     checkmate::assert_class(kernel, classes = "ecowave_kernel")
@@ -60,7 +60,7 @@ simulate_IDE <- function(model,
     }
   }
 
-  # Two-species simulation -----------------------------------------------------
+  ##### Two-species simulation #####
 
   if (n_sp == 2) {
     checkmate::assert_class(kernel_sp1, classes = "ecowave_kernel")
@@ -104,7 +104,7 @@ simulate_IDE <- function(model,
     sim <- list(N1 = sim1, N2 = sim2)
   }
 
-  # Output ---------------------------------------------------------------------
+  ##### Output #####
 
   sim
 }
