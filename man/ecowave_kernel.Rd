@@ -4,12 +4,14 @@
 \alias{ecowave_kernel}
 \title{Create a dispersal kernel}
 \usage{
-ecowave_kernel(x, params = list())
+ecowave_kernel(x, params, id = NULL)
 }
 \arguments{
 \item{x}{An expression that defines the kernel.}
 
 \item{params}{A named list of default parameter values.}
+
+\item{id}{An optional name for the kernel.}
 }
 \value{
 An object of class \code{ecowave_kernel}.

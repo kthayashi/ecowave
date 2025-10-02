@@ -10,7 +10,8 @@ NULL
 normal <- function() {
   ecowave_kernel(
     stats::dnorm(x, mean = 0, sd = sd),
-    params = list(sd = 1)
+    params = list(sd = 1),
+    id = "normal"
   )
 }
 
@@ -19,7 +20,8 @@ normal <- function() {
 exponential <- function() {
   ecowave_kernel(
     stats::dexp(abs(x), rate = rate),
-    params = list(rate = 1)
+    params = list(rate = 1),
+    id = "exponential"
   )
 }
 
@@ -28,7 +30,8 @@ exponential <- function() {
 delta <- function() {
   ecowave_kernel(
     ifelse(x == 0, 1, 0),
-    params = list()
+    params = list(),
+    id = "delta"
   )
 }
 
@@ -36,6 +39,7 @@ delta <- function() {
 #'
 #' @param x An expression that defines the kernel.
 #' @param params A named list of default parameter values.
+#' @param id An optional name for the kernel.
 #'
 #' @details
 #' The expression supplied to `x` must contain the variable `x`, which
@@ -53,10 +57,12 @@ delta <- function() {
 #'   stats::dunif(x, min = min, max = max),
 #'   params = list(min = -1, max = 1)
 #' )
-ecowave_kernel <- function(x, params = list()) {
+ecowave_kernel <- function(x, params, id = NULL) {
   checkmate::assert_false(missing(x))
 
-  validate_ecowave_kernel(new_ecowave_kernel(substitute(x), params = params))
+  validate_ecowave_kernel(
+    new_ecowave_kernel(substitute(x), params = params, id = id)
+  )
 }
 
 #' Construct an object of class `ecowave_kernel`
@@ -65,11 +71,14 @@ ecowave_kernel <- function(x, params = list()) {
 #'
 #' @returns An object of class `ecowave_kernel`.
 #' @noRd
-new_ecowave_kernel <- function(x = call("function"), params = list()) {
+new_ecowave_kernel <- function(x = call("function"),
+                               params = list(),
+                               id = character()) {
   checkmate::assert_class(x, classes = "call")
   checkmate::assert_list(params, types = "numeric")
+  checkmate::assert_character(id, null.ok = TRUE)
 
-  structure(x, class = c("ecowave_kernel", "call"), params = params)
+  structure(x, class = c("ecowave_kernel", "call"), params = params, id = id)
 }
 
 #' Validate an object of class `ecowave_kernel`
@@ -93,6 +102,9 @@ validate_ecowave_kernel <- function(x) {
 
   len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params == 1))
+
+  id <- attr(x, "id")
+  checkmate::assert_string(id, null.ok = TRUE)
 
   x
 }
