@@ -1,0 +1,135 @@
+simulate_IDE <- function(model,
+                         kernel = NULL,
+                         params_model = NULL,
+                         params_kernel = NULL,
+                         diameter = 50,
+                         nodes = 2^10 + 1,
+                         init = rep(1, 5),
+                         iterations = 100,
+                         threshold = .Machine$double.eps^0.5,
+                         kernel_sp1 = kernel,
+                         kernel_sp2 = kernel_sp1,
+                         params_kernel_sp1 = params_kernel,
+                         params_kernel_sp2 = params_kernel_sp1,
+                         init_sp1 = init,
+                         init_sp2 = init_sp1) {
+  # Setup ----------------------------------------------------------------------
+
+  checkmate::assert_class(model, classes = "ecowave_model")
+  checkmate::assert_numeric(diameter, lower = 0, len = 1)
+  checkmate::assert_integerish(nodes, lower = 1, len = 1)
+  checkmate::assert_integerish(iterations, lower = 1, len = 1)
+  checkmate::assert_numeric(threshold, lower = 0, len = 1)
+
+  # Prepare spatial domain
+  radius <- diameter / 2
+  x <- seq(-radius, radius, length.out = nodes) # spatial grid
+  d <- seq(-diameter, diameter, length.out = 2 * nodes - 1) # dispersal distances
+  dx <- diameter / (nodes - 1) # distance between nodes
+
+  # Check the number of species to be simulated
+  n_sp <- attr(model, "n_sp")
+
+  # Single-species simulation --------------------------------------------------
+
+  if (n_sp == 1) {
+    checkmate::assert_class(kernel, classes = "ecowave_kernel")
+    checkmate::assert_numeric(init, lower = 0, min.len = 1, max.len = nodes)
+
+    # Compute dispersal kernel
+    K <- dispersal(d, kernel = kernel, params = params_kernel)
+
+    # Initialize population matrix
+    sim <- matrix(NA, nrow = iterations + 1, ncol = nodes)
+    sim[1, ] <- 0
+    sim[1, 1:length(init)] <- init
+
+    # Loop through iterations to simulate the IDE
+    for (i in 1:iterations) {
+      # Get initial population density
+      N <- sim[i, ]
+
+      # Simulate population growth
+      G <- growth(N, model = model, params = params_model)
+
+      # Simulate dispersal
+      GK <- convolve_IDE(G, K, nodes = nodes, threshold = threshold)
+
+      # Record population density after applying growth and dispersal
+      sim[i + 1, ] <- GK
+    }
+  }
+
+  # Two-species simulation -----------------------------------------------------
+
+  if (n_sp == 2) {
+    checkmate::assert_class(kernel_sp1, classes = "ecowave_kernel")
+    checkmate::assert_class(kernel_sp2, classes = "ecowave_kernel")
+    checkmate::assert_numeric(init_sp1, lower = 0, min.len = 1, max.len = nodes)
+    checkmate::assert_numeric(init_sp2, lower = 0, min.len = 1, max.len = nodes)
+
+    # Compute dispersal kernels
+    K1 <- dispersal(d, kernel = kernel_sp1, params = params_kernel_sp1)
+    K2 <- dispersal(d, kernel = kernel_sp2, params = params_kernel_sp2)
+    K <- list(K1 = K1, K2 = K2)
+
+    # Initialize population matrix for species 1
+    sim1 <- matrix(NA, nrow = iterations + 1, ncol = nodes)
+    sim1[1, ] <- 0
+    sim1[1, 1:length(init_sp1)] <- init_sp1
+
+    # Initialize population matrix for species 1
+    sim2 <- matrix(NA, nrow = iterations + 1, ncol = nodes)
+    sim2[1, ] <- 0
+    sim2[1, (nodes - length(init_sp2) + 1):nodes] <- rev(init_sp2)
+
+    # Loop through iterations to simulate the IDE
+    for (i in 1:iterations) {
+      # Get initial population density
+      N <- list(N1 = sim1[i, ], N2 = sim2[i, ])
+
+      # Simulate population growth
+      G <- growth(N, model = model, params = params_model)
+
+      # Simulate dispersal
+      GK1 <- convolve_IDE(G[[1]], K[[1]], nodes = nodes, threshold = threshold)
+      GK2 <- convolve_IDE(G[[2]], K[[2]], nodes = nodes, threshold = threshold)
+
+      # Record population density after applying growth and dispersal
+      sim1[i + 1, ] <- GK1
+      sim2[i + 1, ] <- GK2
+    }
+
+    # Prepare output
+    sim <- list(N1 = sim1, N2 = sim2)
+  }
+
+  # Output ---------------------------------------------------------------------
+
+  sim
+}
+
+#' Compute a convolution to simulate an IDE
+#'
+#' @param G An object returned by [growth()].
+#' @param K An object returned by [dispersal()].
+#' @inheritParams simulate_IDE
+#'
+#' @returns A vector of post-dispersal population densities.
+#' @noRd
+convolve_IDE <- function(G, K, nodes, threshold) {
+  # Simulate dispersal by computing the convolution of the population vector
+  # (G) and dispersal kernel (K). Applying rev() to K should not be strictly
+  # necessary for our use case as long as the dispersal kernel is symmetric.
+  conv <- stats::convolve(G, rev(K), type = "open")
+
+  # Extract the middle sub-vector of the convolution corresponding to the
+  # population vector after accounting for dispersal. Population overflow
+  # beyond the focal domain is absorbed.
+  GK <- conv[nodes:(2 * nodes - 1)]
+
+  # Apply lower threshold on population density
+  GK[GK < threshold] <- 0
+
+  GK
+}

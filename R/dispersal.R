@@ -25,9 +25,7 @@
 #' plot(distances, d, type = "b")
 dispersal <- function(distances, kernel, params = NULL, standardize = TRUE) {
   checkmate::assert_class(kernel, classes = "ecowave_kernel")
-
   checkmate::assert_numeric(distances)
-
   checkmate::assert_logical(standardize, len = 1)
 
   if (!is.null(params)) {
