@@ -6,11 +6,11 @@
 \alias{ecowave_model_2sp}
 \title{Create a population growth model}
 \usage{
-ecowave_model(N = NULL, N1 = NULL, N2 = NULL, params, n_sp)
+ecowave_model(N = NULL, N1 = NULL, N2 = NULL, params, n_sp, id = NULL)
 
-ecowave_model_1sp(N, params)
+ecowave_model_1sp(N, params, id = NULL)
 
-ecowave_model_2sp(N1, N2, params)
+ecowave_model_2sp(N1, N2, params, id = NULL)
 }
 \arguments{
 \item{N}{An expression for population density.}
@@ -22,6 +22,8 @@ ecowave_model_2sp(N1, N2, params)
 \item{params}{A named list of default parameter values.}
 
 \item{n_sp}{The number of species in the model (1 or 2).}
+
+\item{id}{An optional name for the model.}
 }
 \value{
 An object of class \code{ecowave_model}.

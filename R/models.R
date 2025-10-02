@@ -33,7 +33,8 @@ beverton_holt <- function(n_sp) {
   if (n_sp == 1) {
     ecowave_model_1sp(
       N = lambda * N / (1 + alpha * N),
-      params = list(lambda = 1.25, alpha = 0.1)
+      params = list(lambda = 1.25, alpha = 0.1),
+      id = "beverton_holt"
     )
   } else {
     ecowave_model_2sp(
@@ -42,7 +43,8 @@ beverton_holt <- function(n_sp) {
       params = list(
         lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095,
         lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1
-      )
+      ),
+      id = "beverton_holt"
     )
   }
 }
@@ -68,7 +70,8 @@ beverton_holt_alt <- function(n_sp) {
   if (n_sp == 1) {
     ecowave_model_1sp(
       N = lambda * N / (1 + beta * N),
-      params = list(lambda = 1.25, beta = 0.1)
+      params = list(lambda = 1.25, beta = 0.1),
+      id = "beverton_holt_alt"
     )
   } else {
     ecowave_model_2sp(
@@ -77,7 +80,8 @@ beverton_holt_alt <- function(n_sp) {
       params = list(
         lambda1 = 1.25, beta1 = 0.1, alpha1 = 0.95,
         lambda2 = 1.25, beta2 = 0.1, alpha2 = 1.05
-      )
+      ),
+      id = "beverton_holt_alt"
     )
   }
 }
@@ -103,7 +107,8 @@ ricker <- function(n_sp) {
   if (n_sp == 1) {
     ecowave_model_1sp(
       N = lambda * N * exp(-alpha * N),
-      params = list(lambda = 1.25, alpha = 0.1)
+      params = list(lambda = 1.25, alpha = 0.1),
+      id = "ricker"
     )
   } else {
     ecowave_model_2sp(
@@ -112,7 +117,8 @@ ricker <- function(n_sp) {
       params = list(
         lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095,
         lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1
-      )
+      ),
+      id = "ricker"
     )
   }
 }
@@ -124,6 +130,7 @@ ricker <- function(n_sp) {
 #' @param N2 An expression for population density of species 2.
 #' @param params A named list of default parameter values.
 #' @param n_sp The number of species in the model (1 or 2).
+#' @param id An optional name for the model.
 #'
 #' @details
 #' For single-species models, the expression supplied to `N` must contain the
@@ -170,7 +177,12 @@ ricker <- function(n_sp) {
 #'     lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
 #'   )
 #' )
-ecowave_model <- function(N = NULL, N1 = NULL, N2 = NULL, params, n_sp) {
+ecowave_model <- function(N = NULL,
+                          N1 = NULL,
+                          N2 = NULL,
+                          params,
+                          n_sp,
+                          id = NULL) {
   checkmate::assert_choice(n_sp, choices = c(1, 2))
 
   if (n_sp == 1) {
@@ -178,7 +190,10 @@ ecowave_model <- function(N = NULL, N1 = NULL, N2 = NULL, params, n_sp) {
     checkmate::assert_false(is.null(expr), .var.name = "is.null(N)")
 
     x <- list(N = expr)
-    validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 1))
+
+    validate_ecowave_model(
+      new_ecowave_model(x, params = params, n_sp = 1, id = id)
+    )
   } else {
     expr1 <- substitute(N1)
     checkmate::assert_false(is.null(expr1), .var.name = "is.null(N1)")
@@ -187,27 +202,36 @@ ecowave_model <- function(N = NULL, N1 = NULL, N2 = NULL, params, n_sp) {
     checkmate::assert_false(is.null(expr2), .var.name = "is.null(N2)")
 
     x <- list(N1 = expr1, N2 = expr2)
-    validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 2))
+
+    validate_ecowave_model(
+      new_ecowave_model(x, params = params, n_sp = 2, id = id)
+    )
   }
 }
 
 #' @rdname ecowave_model
 #' @export
-ecowave_model_1sp <- function(N, params) {
+ecowave_model_1sp <- function(N, params, id = NULL) {
   checkmate::assert_false(missing(N))
 
   x <- list(N = substitute(N))
-  validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 1))
+
+  validate_ecowave_model(
+    new_ecowave_model(x, params = params, n_sp = 1, id = id)
+  )
 }
 
 #' @rdname ecowave_model
 #' @export
-ecowave_model_2sp <- function(N1, N2, params) {
+ecowave_model_2sp <- function(N1, N2, params, id = NULL) {
   checkmate::assert_false(missing(N1))
   checkmate::assert_false(missing(N2))
 
   x <- list(N1 = substitute(N1), N2 = substitute(N2))
-  validate_ecowave_model(new_ecowave_model(x, params = params, n_sp = 2))
+
+  validate_ecowave_model(
+    new_ecowave_model(x, params = params, n_sp = 2, id = id)
+  )
 }
 
 #' Construct an object of class `ecowave_model`
@@ -217,12 +241,22 @@ ecowave_model_2sp <- function(N1, N2, params) {
 #'
 #' @returns An object of class `ecowave_model`.
 #' @noRd
-new_ecowave_model <- function(x = list(), params = list(), n_sp = numeric()) {
+new_ecowave_model <- function(x = list(),
+                              params = list(),
+                              n_sp = numeric(),
+                              id = character()) {
   checkmate::assert_list(x, types = "call")
   checkmate::assert_list(params, types = "numeric")
   checkmate::assert_numeric(n_sp)
+  checkmate::assert_character(id, null.ok = TRUE)
 
-  structure(x, class = c("ecowave_model", "list"), params = params, n_sp = n_sp)
+  structure(
+    x,
+    class = c("ecowave_model", "list"),
+    params = params,
+    n_sp = n_sp,
+    id = id
+  )
 }
 
 #' Validate an object of class `ecowave_model`
@@ -256,6 +290,9 @@ validate_ecowave_model <- function(x) {
 
   len_params <- unlist(lapply(params, length), use.names = FALSE)
   checkmate::assert_true(all(len_params %in% c(1, max(len_params))))
+
+  id <- attr(x, "id")
+  checkmate::assert_string(id, null.ok = TRUE)
 
   x
 }
