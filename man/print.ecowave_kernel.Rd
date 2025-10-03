@@ -2,7 +2,7 @@
 % Please edit documentation in R/kernels.R
 \name{print.ecowave_kernel}
 \alias{print.ecowave_kernel}
-\title{Print method for \code{ecowave_kernel}}
+\title{Print method for class \code{ecowave_kernel}}
 \usage{
 \method{print}{ecowave_kernel}(x, ...)
 }
@@ -12,5 +12,5 @@
 \item{...}{Other potential arguments.}
 }
 \description{
-Print method for \code{ecowave_kernel}
+Print method for class \code{ecowave_kernel}
 }

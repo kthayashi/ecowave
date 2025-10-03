@@ -297,7 +297,7 @@ validate_ecowave_model <- function(x) {
   x
 }
 
-#' Print method for `ecowave_model`
+#' Print method for class `ecowave_model`
 #'
 #' @param x An object of class `ecowave_model`.
 #' @param ... Other potential arguments.
@@ -305,8 +305,10 @@ validate_ecowave_model <- function(x) {
 #' @export
 print.ecowave_model <- function(x, ...) {
   if (length(x) > 0) {
-    cat(paste(names(x), "=", lapply(x, deparse), collapse = "\n"))
+    cat(paste(names(x), "=", lapply(x, deparse), collapse = "\n"), "\n")
   } else {
     print.default(x)
   }
+
+  invisible(x)
 }

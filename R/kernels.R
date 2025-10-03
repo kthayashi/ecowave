@@ -109,7 +109,7 @@ validate_ecowave_kernel <- function(x) {
   x
 }
 
-#' Print method for `ecowave_kernel`
+#' Print method for class `ecowave_kernel`
 #'
 #' @param x An object of class `ecowave_kernel`.
 #' @param ... Other potential arguments.
@@ -119,6 +119,8 @@ print.ecowave_kernel <- function(x, ...) {
   if (identical(x, new_ecowave_kernel())) {
     print.default(x)
   } else {
-    cat(deparse(x))
+    cat(deparse(x), "\n")
   }
+
+  invisible(x)
 }

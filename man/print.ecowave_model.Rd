@@ -2,7 +2,7 @@
 % Please edit documentation in R/models.R
 \name{print.ecowave_model}
 \alias{print.ecowave_model}
-\title{Print method for \code{ecowave_model}}
+\title{Print method for class \code{ecowave_model}}
 \usage{
 \method{print}{ecowave_model}(x, ...)
 }
@@ -12,5 +12,5 @@
 \item{...}{Other potential arguments.}
 }
 \description{
-Print method for \code{ecowave_model}
+Print method for class \code{ecowave_model}
 }
