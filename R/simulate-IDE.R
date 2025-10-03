@@ -23,9 +23,9 @@ simulate_IDE <- function(model,
 
   # Prepare spatial domain
   radius <- diameter / 2
+  interval <- diameter / (nodes - 1) # distance between nodes
   x <- seq(-radius, radius, length.out = nodes) # spatial grid
   d <- seq(-diameter, diameter, length.out = 2 * nodes - 1) # dispersal distances
-  dx <- diameter / (nodes - 1) # distance between nodes
 
   # Check the number of species to be simulated
   n_sp <- attr(model, "n_sp")
@@ -58,6 +58,9 @@ simulate_IDE <- function(model,
       # Record population density after applying growth and dispersal
       sim[i + 1, ] <- GK
     }
+
+    # Prepare simulation results
+    results <- list(N = sim)
   }
 
   ##### Two-species simulation #####
@@ -100,13 +103,48 @@ simulate_IDE <- function(model,
       sim2[i + 1, ] <- GK2
     }
 
-    # Prepare output
+    # Prepare simulation results
     sim <- list(N1 = sim1, N2 = sim2)
   }
 
-  ##### Output #####
+  ##### Prepare output #####
 
-  sim
+  out <- list()
+
+  out$results <- results
+
+  out$model <- mlist(model, params_model)
+
+  out$kernel <- klist(kernel, params_kernel)
+  out$kernel_sp1 <- klist(kernel_sp1, params_kernel_sp1)
+  out$kernel_sp2 <- klist(kernel_sp2, params_kernel_sp2)
+
+  out$domain <- list(
+    diameter = diameter,
+    radius = radius,
+    nodes = nodes,
+    interval = interval,
+    x = x,
+    d = d
+  )
+
+  out$config <- list(
+    init = init,
+    init_sp1 = init_sp1,
+    init_sp2 = init_sp2,
+    iterations = iterations,
+    threshold = threshold
+  )
+
+  ecowave_sim_IDE(
+    results = out$results,
+    model = out$model,
+    kernel = out$kernel,
+    kernel_sp1 = out$kernel_sp1,
+    kernel_sp2 = out$kernel_sp2,
+    domain = out$domain,
+    config = out$config
+  )
 }
 
 #' Compute a convolution to simulate an IDE
