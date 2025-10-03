@@ -104,7 +104,7 @@ simulate_IDE <- function(model,
     }
 
     # Prepare simulation results
-    sim <- list(N1 = sim1, N2 = sim2)
+    results <- list(N1 = sim1, N2 = sim2)
   }
 
   ##### Prepare output #####

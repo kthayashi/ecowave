@@ -111,9 +111,17 @@ validate_ecowave_sim <- function(x) {
     names = "unique"
   )
 
-  checkmate::assert_list(x$domain, types = "numeric", names = "unique")
+  checkmate::assert_list(
+    x$domain,
+    types = c("numeric", "null"),
+    names = "unique"
+  )
 
-  checkmate::assert_list(x$config, types = "numeric", names = "unique")
+  checkmate::assert_list(
+    x$config,
+    types = c("numeric", "null"),
+    names = "unique"
+  )
 
   x
 }
@@ -126,12 +134,12 @@ validate_ecowave_sim <- function(x) {
 #' @returns A named list of model details.
 #' @noRd
 mlist <- function(model, params) {
-  checkmate::assert_class(model, "ecowave_model")
+  checkmate::assert_class(model, "ecowave_model", null.ok = TRUE)
   checkmate::assert_list(params, null.ok = TRUE)
 
   list(
     model = model,
-    params = if (is.null(params)) params(model) else params,
+    params = if (!is.null(model) & is.null(params)) params(model) else params,
     n_sp = attr(model, "n_sp"),
     id = attr(model, "id")
   )
@@ -145,12 +153,12 @@ mlist <- function(model, params) {
 #' @returns A named list of kernel details.
 #' @noRd
 klist <- function(kernel, params) {
-  checkmate::assert_class(kernel, "ecowave_kernel")
+  checkmate::assert_class(kernel, "ecowave_kernel", null.ok = TRUE)
   checkmate::assert_list(params, null.ok = TRUE)
 
   list(
     kernel = kernel,
-    params = if (is.null(params)) params(kernel) else params,
+    params = if (!is.null(kernel) & is.null(params)) params(kernel) else params,
     id = attr(kernel, "id")
   )
 }
