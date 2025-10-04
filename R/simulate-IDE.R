@@ -1,3 +1,46 @@
+#' Simulate an integrodifference equation
+#'
+#' @param model An object of class `ecowave_model`.
+#' @param kernel An object of class `ecowave_kernel`.
+#' @param params_model A named list of parameter values for `model`.
+#' @param params_kernel A named list of parameter values for `kernel`.
+#' @param diameter The length of the spatial domain.
+#' @param nodes The number of nodes that comprise the spatial domain.
+#' @param init A numeric vector of initial population densities.
+#' @param iterations The number of iterations for which to run the simulation.
+#' @param threshold The population density threshold below which becomes zero.
+#' @param kernel_sp1 *An object of class `ecowave_kernel` for species 1.
+#' @param kernel_sp2 *An object of class `ecowave_kernel` for species 2.
+#' @param params_kernel_sp1 *A named list of parameter values for `kernel_sp1`.
+#' @param params_kernel_sp2 *A named list of parameter values for `kernel_sp2`.
+#' @param init_sp1 *A numeric vector of initial population densities for species 1.
+#' @param init_sp2 *A numeric vector of initial population densities for species 2.
+#'
+#' @details
+#' If parameters for models or kernels are not supplied, default parameters
+#' given by [params()] are used.
+#'
+#' `nodes` should be \eqn{2^k + 1}, where \eqn{k} is a positive integer. All
+#' nodes are evenly spaced.
+#'
+#' `init` and `init_sp1` are used to populate the spatial domain from the
+#' *leftmost* node, with the species assigned zero density for the remaining
+#' nodes. `init_sp2` is used to populate the spatial domain from the *rightmost*
+#' node (i.e., the rightmost node is assigned `init_sp2[1]`), with the species
+#' assigned zero density for the remaining nodes.
+#'
+#' *For two-species models only.
+#'
+#' @returns An object of class `ecowave_sim_IDE`, which is a list that contains
+#' results and metadata for the simulation. Simulation results are accessible
+#' via `$results` and are provided as a named list of `(iterations + 1)`
+#' \eqn{\times} `nodes` matrices of population densities (`N` for single-species
+#' models; `N1` and `N2` for two-species models).
+#' @seealso [ecowave_models], [ecowave_model()], [ecowave_kernels],
+#' [ecowave_kernel()]
+#' @export
+#'
+#' @examples
 simulate_IDE <- function(model,
                          kernel = NULL,
                          params_model = NULL,
