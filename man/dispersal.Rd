@@ -37,3 +37,6 @@ distances <- seq(-5, 5, by = 0.1)
 d <- dispersal(distances = distances, kernel = normal(), standardize = FALSE)
 plot(distances, d, type = "b")
 }
+\seealso{
+\link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
+}

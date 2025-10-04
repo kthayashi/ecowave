@@ -3,6 +3,7 @@
 #' @param x An object of class `ecowave_sim`.
 #' @param ... Potential arguments passed to [str()] for printing results.
 #'
+#' @seealso [simulate_IDE()]
 #' @export
 print.ecowave_sim <- function(x, ...) {
   cat("\n")

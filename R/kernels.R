@@ -114,6 +114,7 @@ validate_ecowave_kernel <- function(x) {
 #' @param x An object of class `ecowave_kernel`.
 #' @param ... Other potential arguments.
 #'
+#' @seealso [ecowave_kernels], [ecowave_kernel()]
 #' @export
 print.ecowave_kernel <- function(x, ...) {
   if (identical(x, new_ecowave_kernel())) {

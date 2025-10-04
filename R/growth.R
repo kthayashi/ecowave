@@ -10,6 +10,7 @@
 #'
 #' @returns Population density after implementing population growth for a single
 #' time step, returned in the same format as supplied to `N`.
+#' @seealso [ecowave_models], [ecowave_model()]
 #' @export
 #'
 #' @examples

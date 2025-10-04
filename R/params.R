@@ -9,7 +9,8 @@
 #' classes: `ecowave_model`, `ecowave_kernel`.
 #'
 #' @returns A named list of parameter values.
-#' @seealso [modify_params()]
+#' @seealso [modify_params()], [ecowave_models], [ecowave_model()],
+#' [ecowave_kernels], [ecowave_kernel()]
 #' @export
 #'
 #' @examples
@@ -116,7 +117,8 @@ params.ecowave_kernel <- function(x) {
 #' @returns An object of class `ecowave_model` or `ecowave_kernel` for which
 #' default parameters have been modified. If no parameters are supplied in `...`
 #' or if `x` has no parameters, `x` is returned as supplied.
-#' @seealso [params()]
+#' @seealso [params()], [ecowave_models], [ecowave_model()], [ecowave_kernels],
+#' [ecowave_kernel()]
 #' @export
 #'
 #' @examples

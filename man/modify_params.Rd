@@ -24,5 +24,6 @@ Modify default parameters
 beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
 }
 \seealso{
-\code{\link[=params]{params()}}
+\code{\link[=params]{params()}}, \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_kernels},
+\code{\link[=ecowave_kernel]{ecowave_kernel()}}
 }

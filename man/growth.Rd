@@ -36,3 +36,6 @@ growth(N = N, model = beverton_holt(1), params = params)
 N <- list(N1 = 1, N2 = 1)
 growth(N = N, model = beverton_holt(2))
 }
+\seealso{
+\link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}
+}

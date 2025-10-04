@@ -14,3 +14,6 @@
 \description{
 Print method for class \code{ecowave_model}
 }
+\seealso{
+\link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}
+}

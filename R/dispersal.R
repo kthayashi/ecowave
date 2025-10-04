@@ -10,6 +10,7 @@
 #'
 #' @returns A numeric vector representing a discretized dispersal kernel over
 #' `distances`.
+#' @seealso [ecowave_kernels], [ecowave_kernel()]
 #' @export
 #'
 #' @examples

@@ -302,6 +302,7 @@ validate_ecowave_model <- function(x) {
 #' @param x An object of class `ecowave_model`.
 #' @param ... Other potential arguments.
 #'
+#' @seealso [ecowave_models], [ecowave_model()]
 #' @export
 print.ecowave_model <- function(x, ...) {
   if (length(x) > 0) {
