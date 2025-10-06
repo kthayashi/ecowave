@@ -19,6 +19,27 @@ An object of class \code{ecowave_kernel}.
 \description{
 Dispersal kernels
 }
+\details{
+Kernels and their parameters are described in the order listed above:
+
+\subsection{Normal distribution}{
+\itemize{
+\item \code{sd}: Standard deviation.
+}
+}
+
+\subsection{Exponential distribution}{
+\itemize{
+\item \code{rate}: Exponential rate.
+}
+}
+
+\subsection{Kronecker delta function}{
+
+Returns 1 when \code{x} is 0; otherwise returns 0. Discrete analog of the
+Dirac delta function. Used to simulate no dispersal. Takes no parameters.
+}
+}
 \seealso{
 \code{\link[=ecowave_kernel]{ecowave_kernel()}}
 }

@@ -2,6 +2,9 @@
 #'
 #' @param n_sp The number of species to be included in the model (1 or 2).
 #'
+#' @details
+#' Models are described in the order listed above:
+#'
 #' @returns An object of class `ecowave_model`.
 #' @seealso [ecowave_model()]
 #' @name ecowave_models
@@ -13,6 +16,7 @@
 NULL
 
 #' @rdname ecowave_models
+#'
 #' @details
 #' ## Beverton-Holt model
 #'
@@ -26,6 +30,7 @@ NULL
 #' N_{1,t+1} = \lambda_1 N_{1,t} / (1 + \alpha_{11} N_{1,t} + \alpha_{12} N_{2,t}) \\
 #' N_{2,t+1} = \lambda_2 N_{2,t} / (1 + \alpha_{21} N_{1,t} + \alpha_{22} N_{2,t})
 #' }
+#'
 #' @export
 beverton_holt <- function(n_sp) {
   checkmate::assert_choice(n_sp, choices = c(1, 2))
@@ -50,6 +55,7 @@ beverton_holt <- function(n_sp) {
 }
 
 #' @rdname ecowave_models
+#'
 #' @details
 #' ## Beverton-Holt model (alternative parameterization)
 #'
@@ -63,6 +69,7 @@ beverton_holt <- function(n_sp) {
 #' N_{1,t+1} = \lambda_1 N_{1,t} / [1 + \beta_1 (N_{1,t} + \alpha_1 N_{2,t})] \\
 #' N_{2,t+1} = \lambda_2 N_{2,t} / [1 + \beta_2 (\alpha_2 N_{1,t} + N_{2,t})]
 #' }
+#'
 #' @export
 beverton_holt_alt <- function(n_sp) {
   checkmate::assert_choice(n_sp, choices = c(1, 2))
@@ -87,6 +94,7 @@ beverton_holt_alt <- function(n_sp) {
 }
 
 #' @rdname ecowave_models
+#'
 #' @details
 #' ## Ricker model
 #'
@@ -100,6 +108,7 @@ beverton_holt_alt <- function(n_sp) {
 #' N_{1,t+1} = \lambda_1 N_{1,t} e^{-\alpha_{11} N_{1,t} - \alpha_{12} N_{2,t}} \\
 #' N_{2,t+1} = \lambda_2 N_{2,t} e^{-\alpha_{21} N_{1,t} - \alpha_{22} N_{2,t}}
 #' }
+#'
 #' @export
 ricker <- function(n_sp) {
   checkmate::assert_choice(n_sp, choices = c(1, 2))

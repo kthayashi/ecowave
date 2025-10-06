@@ -23,6 +23,8 @@ An object of class \code{ecowave_model}.
 Population growth models
 }
 \details{
+Models are described in the order listed above:
+
 \subsection{Beverton-Holt model}{
 
 Single-species model:
