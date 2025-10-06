@@ -13,8 +13,8 @@ modify_params(x, ...)
 }
 \value{
 An object of class \code{ecowave_model} or \code{ecowave_kernel} for which
-default parameters have been modified. If no parameters are supplied in \code{...}
-or if \code{x} has no parameters, \code{x} is returned as supplied.
+default parameters have been modified. If no parameters are supplied in
+\code{...} or if \code{x} has no parameters, \code{x} is returned as supplied.
 }
 \description{
 Modify default parameters

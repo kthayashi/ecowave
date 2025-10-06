@@ -1,28 +1,39 @@
 #' Compute dispersal probabilities
 #'
 #' @param distances A numeric vector of distances over which to compute
-#' dispersal probabilities.
+#'   dispersal probabilities.
 #' @param kernel An object of class `ecowave_kernel`.
-#' @param params A named list of parameter values. If `NULL`, default parameters
-#' given by `params(kernel)` are used.
+#' @param params A named list of parameter values. If `NULL` (the default),
+#'   default parameters given by `params(kernel)` are used.
 #' @param standardize Logical: whether to standardize the dispersal kernel to
-#' sum to one. Default is `TRUE`.
+#'   sum to one. Default is `TRUE`.
 #'
 #' @returns A numeric vector representing a discretized dispersal kernel over
-#' `distances`.
+#'   `distances`.
 #' @seealso [ecowave_kernels], [ecowave_kernel()]
 #' @export
 #'
 #' @examples
+#' # Dispersal kernel with default parameters
+#' distances <- seq(-5, 5, by = 0.1)
+#' k <- dispersal(distances, kernel = normal())
+#' plot(distances, k, type = "b")
+#'
 #' # Dispersal kernel with custom parameters
 #' distances <- seq(-5, 5, by = 0.1)
 #' params <- list(sd = 0.5)
-#' k <- dispersal(distances = distances, kernel = normal(), params = params)
+#' k <- dispersal(distances, kernel = normal(), params = params)
 #' plot(distances, k, type = "b")
 #'
-#' # Normal probability densities with default parameters
+#' # Alternatively, compute probability densities for the kernel
 #' distances <- seq(-5, 5, by = 0.1)
-#' d <- dispersal(distances = distances, kernel = normal(), standardize = FALSE)
+#' params <- list(sd = 0.5)
+#' d <- dispersal(
+#'   distances,
+#'   kernel = normal(),
+#'   params = params,
+#'   standardize = FALSE
+#' )
 #' plot(distances, d, type = "b")
 dispersal <- function(distances, kernel, params = NULL, standardize = TRUE) {
   checkmate::assert_class(kernel, classes = "ecowave_kernel")

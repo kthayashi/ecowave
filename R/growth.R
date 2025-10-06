@@ -1,27 +1,39 @@
 #' Compute population growth
 #'
 #' @param N Population density.
-#' * For single-species models: a numeric vector.
-#' * For two-species models: a named list whose elements are numeric vectors
-#' for species 1 (`N1`) and species 2 (`N2`).
+#'   * For single-species models: a numeric vector.
+#'   * For two-species models: a named list whose elements are numeric vectors
+#'     for species 1 (`N1`) and species 2 (`N2`), respectively.
 #' @param model An object of class `ecowave_model`.
-#' @param params A named list of parameter values. If `NULL`, default parameters
-#' given by `params(model)` are used.
+#' @param params A named list of parameter values. If `NULL` (the default),
+#'   default parameters given by `params(model)` are used.
 #'
 #' @returns Population density after implementing population growth for a single
-#' time step, returned in the same format as supplied to `N`.
+#'   time step, returned in the same format as supplied to `N`.
 #' @seealso [ecowave_models], [ecowave_model()]
 #' @export
 #'
 #' @examples
+#' # Single-species model with default parameters
+#' N <- 1
+#' growth(N, model = beverton_holt(1))
+#'
 #' # Single-species model with custom parameters
 #' N <- 1
 #' params <- list(lambda = 2, alpha = 0.2)
-#' growth(N = N, model = beverton_holt(1), params = params)
+#' growth(N, model = beverton_holt(1), params = params)
 #'
 #' # Two-species model with default parameters
 #' N <- list(N1 = 1, N2 = 1)
-#' growth(N = N, model = beverton_holt(2))
+#' growth(N, model = beverton_holt(2))
+#'
+#' # Two-species model with custom parameters
+#' N <- list(N1 = 1, N2 = 1)
+#' params <- list(
+#'   lambda1 = 2, alpha11 = 0.2, alpha12 = 0.4,
+#'   lambda2 = 2, alpha21 = 0.1, alpha22 = 0.2
+#' )
+#' growth(N, model = beverton_holt(2), params = params)
 growth <- function(N, model, params = NULL) {
   checkmate::assert_class(model, classes = "ecowave_model")
 

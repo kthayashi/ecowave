@@ -11,13 +11,13 @@ growth(N, model, params = NULL)
 \itemize{
 \item For single-species models: a numeric vector.
 \item For two-species models: a named list whose elements are numeric vectors
-for species 1 (\code{N1}) and species 2 (\code{N2}).
+for species 1 (\code{N1}) and species 2 (\code{N2}), respectively.
 }}
 
 \item{model}{An object of class \code{ecowave_model}.}
 
-\item{params}{A named list of parameter values. If \code{NULL}, default parameters
-given by \code{params(model)} are used.}
+\item{params}{A named list of parameter values. If \code{NULL} (the default),
+default parameters given by \code{params(model)} are used.}
 }
 \value{
 Population density after implementing population growth for a single
@@ -27,14 +27,26 @@ time step, returned in the same format as supplied to \code{N}.
 Compute population growth
 }
 \examples{
+# Single-species model with default parameters
+N <- 1
+growth(N, model = beverton_holt(1))
+
 # Single-species model with custom parameters
 N <- 1
 params <- list(lambda = 2, alpha = 0.2)
-growth(N = N, model = beverton_holt(1), params = params)
+growth(N, model = beverton_holt(1), params = params)
 
 # Two-species model with default parameters
 N <- list(N1 = 1, N2 = 1)
-growth(N = N, model = beverton_holt(2))
+growth(N, model = beverton_holt(2))
+
+# Two-species model with custom parameters
+N <- list(N1 = 1, N2 = 1)
+params <- list(
+  lambda1 = 2, alpha11 = 0.2, alpha12 = 0.4,
+  lambda2 = 2, alpha21 = 0.1, alpha22 = 0.2
+)
+growth(N, model = beverton_holt(2), params = params)
 }
 \seealso{
 \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}

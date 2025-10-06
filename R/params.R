@@ -2,7 +2,7 @@
 #'
 #' @param x An object of class `ecowave_model` or `ecowave_kernel`.
 #' @param value A named list of parameter values. Alternatively, a list or
-#' vector when replacing a subset of `params(x)`.
+#'   vector when replacing a subset of `params(x)`.
 #'
 #' @details
 #' `params()` is a generic function with methods defined for the following
@@ -10,7 +10,7 @@
 #'
 #' @returns A named list of parameter values.
 #' @seealso [modify_params()], [ecowave_models], [ecowave_model()],
-#' [ecowave_kernels], [ecowave_kernel()]
+#'   [ecowave_kernels], [ecowave_kernel()]
 #' @export
 #'
 #' @examples
@@ -119,10 +119,10 @@ params.ecowave_kernel <- function(x) {
 #' following classes: `ecowave_model`, `ecowave_kernel`.
 #'
 #' @returns An object of class `ecowave_model` or `ecowave_kernel` for which
-#' default parameters have been modified. If no parameters are supplied in `...`
-#' or if `x` has no parameters, `x` is returned as supplied.
+#'   default parameters have been modified. If no parameters are supplied in
+#'   `...` or if `x` has no parameters, `x` is returned as supplied.
 #' @seealso [params()], [ecowave_models], [ecowave_model()], [ecowave_kernels],
-#' [ecowave_kernel()]
+#'   [ecowave_kernel()]
 #' @export
 #'
 #' @inherit params examples
@@ -151,7 +151,7 @@ modify_params.ecowave_kernel <- function(x, ...) {
 #' @inheritParams modify_params
 #'
 #' @returns An (unvalidated) object of class `ecowave_model` or
-#' `ecowave_kernel`.
+#'   `ecowave_kernel` for which default parameters have been modified.
 #' @noRd
 .modify_params <- function(x, ...) {
   params <- attr(x, "params")

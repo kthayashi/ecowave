@@ -57,15 +57,15 @@ simulate_IDE(
 An object of class \code{ecowave_sim_IDE}, which is a list that contains
 results and metadata for the simulation. Simulation results are accessible
 via \verb{$results} and are provided as a named list of \code{(iterations + 1)}
-\eqn{\times} \code{nodes} matrices of population densities (\code{N} for single-species
-models; \code{N1} and \code{N2} for two-species models).
+\eqn{\times} \code{nodes} matrices of population densities (\code{N} for
+single-species models; \code{N1} and \code{N2} for two-species models).
 }
 \description{
 Simulate an integrodifference equation
 }
 \details{
 If parameters for models or kernels are not supplied, default parameters
-given by \code{\link[=params]{params()}} are used.
+given by \code{\link[=params]{params()}} are used as explained for \code{\link[=growth]{growth()}} and \code{\link[=dispersal]{dispersal()}}.
 
 \code{nodes} should be \eqn{2^k + 1}, where \eqn{k} is a positive integer. All
 nodes are evenly spaced.

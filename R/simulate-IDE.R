@@ -18,7 +18,7 @@
 #'
 #' @details
 #' If parameters for models or kernels are not supplied, default parameters
-#' given by [params()] are used.
+#' given by [params()] are used as explained for [growth()] and [dispersal()].
 #'
 #' `nodes` should be \eqn{2^k + 1}, where \eqn{k} is a positive integer. All
 #' nodes are evenly spaced.
@@ -32,12 +32,12 @@
 #' *For two-species models only.
 #'
 #' @returns An object of class `ecowave_sim_IDE`, which is a list that contains
-#' results and metadata for the simulation. Simulation results are accessible
-#' via `$results` and are provided as a named list of `(iterations + 1)`
-#' \eqn{\times} `nodes` matrices of population densities (`N` for single-species
-#' models; `N1` and `N2` for two-species models).
+#'   results and metadata for the simulation. Simulation results are accessible
+#'   via `$results` and are provided as a named list of `(iterations + 1)`
+#'   \eqn{\times} `nodes` matrices of population densities (`N` for
+#'   single-species models; `N1` and `N2` for two-species models).
 #' @seealso [ecowave_models], [ecowave_model()], [ecowave_kernels],
-#' [ecowave_kernel()]
+#'   [ecowave_kernel()]
 #' @export
 #'
 #' @examples

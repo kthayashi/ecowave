@@ -12,8 +12,8 @@ dispersal probabilities.}
 
 \item{kernel}{An object of class \code{ecowave_kernel}.}
 
-\item{params}{A named list of parameter values. If \code{NULL}, default parameters
-given by \code{params(kernel)} are used.}
+\item{params}{A named list of parameter values. If \code{NULL} (the default),
+default parameters given by \code{params(kernel)} are used.}
 
 \item{standardize}{Logical: whether to standardize the dispersal kernel to
 sum to one. Default is \code{TRUE}.}
@@ -26,15 +26,26 @@ A numeric vector representing a discretized dispersal kernel over
 Compute dispersal probabilities
 }
 \examples{
+# Dispersal kernel with default parameters
+distances <- seq(-5, 5, by = 0.1)
+k <- dispersal(distances, kernel = normal())
+plot(distances, k, type = "b")
+
 # Dispersal kernel with custom parameters
 distances <- seq(-5, 5, by = 0.1)
 params <- list(sd = 0.5)
-k <- dispersal(distances = distances, kernel = normal(), params = params)
+k <- dispersal(distances, kernel = normal(), params = params)
 plot(distances, k, type = "b")
 
-# Normal probability densities with default parameters
+# Alternatively, compute probability densities for the kernel
 distances <- seq(-5, 5, by = 0.1)
-d <- dispersal(distances = distances, kernel = normal(), standardize = FALSE)
+params <- list(sd = 0.5)
+d <- dispersal(
+  distances,
+  kernel = normal(),
+  params = params,
+  standardize = FALSE
+)
 plot(distances, d, type = "b")
 }
 \seealso{

@@ -9,7 +9,7 @@
 \arguments{
 \item{x}{An object of class \code{ecowave_sim}.}
 
-\item{...}{Potential arguments passed to \code{\link[=str]{str()}} for printing results.}
+\item{...}{Potential arguments passed to \code{\link[utils:str]{utils::str()}} for printing results.}
 }
 \description{
 Print method for class \code{ecowave_sim}

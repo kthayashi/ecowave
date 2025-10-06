@@ -1,7 +1,7 @@
 #' Print method for class `ecowave_sim`
 #'
 #' @param x An object of class `ecowave_sim`.
-#' @param ... Potential arguments passed to [str()] for printing results.
+#' @param ... Potential arguments passed to [utils::str()] for printing results.
 #'
 #' @seealso [simulate_IDE()]
 #' @export
