@@ -19,8 +19,19 @@ or if \code{x} has no parameters, \code{x} is returned as supplied.
 \description{
 Modify default parameters
 }
+\details{
+\code{modify_params()} is a generic function with methods defined for the
+following classes: \code{ecowave_model}, \code{ecowave_kernel}.
+}
 \examples{
+# Get default parameters for a model
+params(beverton_holt(1))
+
 # Modify default parameters for a model
+beverton_holt_1sp <- beverton_holt(1)
+params(beverton_holt_1sp)["lambda"] <- 2
+
+# or equivalently:
 beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
 }
 \seealso{

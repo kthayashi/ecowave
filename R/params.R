@@ -114,6 +114,10 @@ params.ecowave_kernel <- function(x) {
 #' @param x An object of class `ecowave_model` or `ecowave_kernel`.
 #' @param ... Name-value pairs of parameters to modify.
 #'
+#' @details
+#' `modify_params()` is a generic function with methods defined for the
+#' following classes: `ecowave_model`, `ecowave_kernel`.
+#'
 #' @returns An object of class `ecowave_model` or `ecowave_kernel` for which
 #' default parameters have been modified. If no parameters are supplied in `...`
 #' or if `x` has no parameters, `x` is returned as supplied.
@@ -121,35 +125,49 @@ params.ecowave_kernel <- function(x) {
 #' [ecowave_kernel()]
 #' @export
 #'
-#' @examples
-#' # Modify default parameters for a model
-#' beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+#' @inherit params examples
 modify_params <- function(x, ...) {
-  checkmate::assert_multi_class(
-    x,
-    classes = c("ecowave_model", "ecowave_kernel")
-  )
+  UseMethod("modify_params")
+}
 
+#' @rdname modify_params
+#' @export
+#' @noRd
+modify_params.ecowave_model <- function(x, ...) {
+  x <- .modify_params(x, ...)
+  validate_ecowave_model(x)
+}
+
+#' @rdname modify_params
+#' @export
+#' @noRd
+modify_params.ecowave_kernel <- function(x, ...) {
+  x <- .modify_params(x, ...)
+  validate_ecowave_kernel(x)
+}
+
+#' Modify default parameters without class validation
+#'
+#' @inheritParams modify_params
+#'
+#' @returns An (unvalidated) object of class `ecowave_model` or
+#' `ecowave_kernel`.
+#' @noRd
+.modify_params <- function(x, ...) {
   params <- attr(x, "params")
   new_params <- list(...)
 
-  if (length(params) == 0 | length(new_params) == 0) {
-    return(x)
+  if (length(params) > 0 & length(new_params) > 0) {
+    checkmate::assert_list(new_params, types = "numeric", names = "unique")
+
+    checkmate::assert_names(
+      names(new_params),
+      type = "unique",
+      subset.of = names(params)
+    )
+
+    attr(x, "params") <- utils::modifyList(params, new_params)
   }
 
-  checkmate::assert_list(new_params, types = "numeric", names = "unique")
-
-  checkmate::assert_names(
-    names(new_params),
-    type = "unique",
-    subset.of = names(params)
-  )
-
-  attr(x, "params") <- utils::modifyList(params, new_params)
-
-  if (inherits(x, "ecowave_model")) {
-    validate_ecowave_model(x)
-  } else {
-    validate_ecowave_kernel(x)
-  }
+  x
 }
