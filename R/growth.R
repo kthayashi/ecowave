@@ -30,8 +30,8 @@
 #' # Two-species model with custom parameters
 #' N <- list(N1 = 1, N2 = 1)
 #' params <- list(
-#'   lambda1 = 2, alpha11 = 0.2, alpha12 = 0.4,
-#'   lambda2 = 2, alpha21 = 0.1, alpha22 = 0.2
+#'   lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
+#'   lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
 #' )
 #' growth(N, model = beverton_holt(2), params = params)
 growth <- function(N, model, params = NULL) {
