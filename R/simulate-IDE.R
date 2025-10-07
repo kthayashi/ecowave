@@ -36,8 +36,14 @@
 #'   via `$results` and are provided as a named list of `(iterations + 1)`
 #'   \eqn{\times} `nodes` matrices of population densities (`N` for
 #'   single-species models; `N1` and `N2` for two-species models).
-#' @seealso [ecowave_models], [ecowave_model()], [ecowave_kernels],
-#'   [ecowave_kernel()]
+#'
+#' @seealso
+#' Population growth models: [ecowave_models], [ecowave_model()]
+#'
+#' Dispersal kernels: [ecowave_kernels], [ecowave_kernel()]
+#'
+#' Methods: [plot.ecowave_sim_IDE()]
+#'
 #' @export
 #'
 #' @examples

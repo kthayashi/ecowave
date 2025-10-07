@@ -102,6 +102,9 @@ print(sim2)
 plot(sim2, t = c(50, 100, 150), legend = TRUE)
 }
 \seealso{
-\link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_kernels},
-\code{\link[=ecowave_kernel]{ecowave_kernel()}}
+Population growth models: \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}
+
+Dispersal kernels: \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
+
+Methods: \code{\link[=plot.ecowave_sim_IDE]{plot.ecowave_sim_IDE()}}
 }

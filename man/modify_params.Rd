@@ -35,6 +35,9 @@ params(beverton_holt_1sp)["lambda"] <- 2
 beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
 }
 \seealso{
-\code{\link[=params]{params()}}, \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_kernels},
-\code{\link[=ecowave_kernel]{ecowave_kernel()}}
+\code{\link[=params]{params()}}
+
+Population growth models: \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}
+
+Dispersal kernels: \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
 }

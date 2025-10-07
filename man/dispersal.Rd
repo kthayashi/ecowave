@@ -43,5 +43,5 @@ k <- dispersal(distances, kernel = normal(), params = params)
 plot(distances, k, type = "b")
 }
 \seealso{
-\link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
+Dispersal kernels: \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
 }
