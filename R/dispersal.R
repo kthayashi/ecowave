@@ -19,22 +19,16 @@
 #' k <- dispersal(distances, kernel = normal())
 #' plot(distances, k, type = "b")
 #'
+#' # Alternatively, compute unstandardized probability densities
+#' distances <- seq(-5, 5, by = 0.1)
+#' d <- dispersal(distances, kernel = normal(), standardize = FALSE)
+#' plot(distances, d, type = "b")
+#'
 #' # Dispersal kernel with custom parameters
 #' distances <- seq(-5, 5, by = 0.1)
 #' params <- list(sd = 0.5)
 #' k <- dispersal(distances, kernel = normal(), params = params)
 #' plot(distances, k, type = "b")
-#'
-#' # Alternatively, compute probability densities for the kernel
-#' distances <- seq(-5, 5, by = 0.1)
-#' params <- list(sd = 0.5)
-#' d <- dispersal(
-#'   distances,
-#'   kernel = normal(),
-#'   params = params,
-#'   standardize = FALSE
-#' )
-#' plot(distances, d, type = "b")
 dispersal <- function(distances, kernel, params = NULL, standardize = TRUE) {
   checkmate::assert_class(kernel, classes = "ecowave_kernel")
   checkmate::assert_numeric(distances)

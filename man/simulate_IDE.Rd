@@ -78,6 +78,29 @@ assigned zero density for the remaining nodes.
 
 *For two-species models only.
 }
+\examples{
+# Single-species simulation with default parameters
+sim1 <- simulate_IDE(
+  model = beverton_holt(1),
+  kernel = normal()
+)
+
+# Inspect simulation object
+print(sim1)
+
+# Plot simulation results at select times
+plot(sim1, t = c(40, 50, 60), legend = TRUE)
+
+# Two-species simulation with default parameters
+# Both species default to the same dispersal kernel
+sim2 <- simulate_IDE(
+  model = beverton_holt(2),
+  kernel = normal(),
+  iterations = 200
+)
+print(sim2)
+plot(sim2, t = c(50, 100, 150), legend = TRUE)
+}
 \seealso{
 \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_kernels},
 \code{\link[=ecowave_kernel]{ecowave_kernel()}}

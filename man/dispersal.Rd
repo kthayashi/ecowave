@@ -31,22 +31,16 @@ distances <- seq(-5, 5, by = 0.1)
 k <- dispersal(distances, kernel = normal())
 plot(distances, k, type = "b")
 
+# Alternatively, compute unstandardized probability densities
+distances <- seq(-5, 5, by = 0.1)
+d <- dispersal(distances, kernel = normal(), standardize = FALSE)
+plot(distances, d, type = "b")
+
 # Dispersal kernel with custom parameters
 distances <- seq(-5, 5, by = 0.1)
 params <- list(sd = 0.5)
 k <- dispersal(distances, kernel = normal(), params = params)
 plot(distances, k, type = "b")
-
-# Alternatively, compute probability densities for the kernel
-distances <- seq(-5, 5, by = 0.1)
-params <- list(sd = 0.5)
-d <- dispersal(
-  distances,
-  kernel = normal(),
-  params = params,
-  standardize = FALSE
-)
-plot(distances, d, type = "b")
 }
 \seealso{
 \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
