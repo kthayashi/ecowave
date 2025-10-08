@@ -7,7 +7,7 @@
 \method{plot}{ecowave_sim_IDE}(
   x,
   t = x$config$iterations,
-  cols = c("red", "blue"),
+  col = c("red", "blue"),
   legend = FALSE,
   args_plot = list(),
   args_lines = list(),
@@ -21,7 +21,7 @@
 \item{t}{A numeric vector of times at which to plot simulation results, where
 0 \eqn{\leq} \code{t} \eqn{\leq} \code{iterations} (the default).}
 
-\item{cols}{A vector of line colors, where \code{cols[i]} is the color for species
+\item{col}{A vector of line colors, where \code{col[i]} is the color for species
 \code{i}.}
 
 \item{legend}{Logical: whether to add a legend to the plot. Default is

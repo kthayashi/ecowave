@@ -3,7 +3,7 @@
 #' @param x An object of class `ecowave_sim_IDE`.
 #' @param t A numeric vector of times at which to plot simulation results, where
 #'   0 \eqn{\leq} `t` \eqn{\leq} `iterations` (the default).
-#' @param cols A vector of line colors, where `cols[i]` is the color for species
+#' @param col A vector of line colors, where `col[i]` is the color for species
 #'   `i`.
 #' @param legend Logical: whether to add a legend to the plot. Default is
 #'   `FALSE`.
@@ -20,7 +20,7 @@
 #' @inherit simulate_IDE examples
 plot.ecowave_sim_IDE <- function(x,
                                  t = x$config$iterations,
-                                 cols = c("red", "blue"),
+                                 col = c("red", "blue"),
                                  legend = FALSE,
                                  args_plot = list(),
                                  args_lines = list(),
@@ -36,7 +36,7 @@ plot.ecowave_sim_IDE <- function(x,
     max.len = x$config$iterations + 1
   )
 
-  checkmate::assert_vector(cols, min.len = x$model$n_sp, max.len = 2)
+  checkmate::assert_vector(col, min.len = x$model$n_sp, max.len = 2)
 
   checkmate::assert_logical(legend, len = 1)
 
@@ -116,7 +116,7 @@ plot.ecowave_sim_IDE <- function(x,
         list(
           x = xseq,
           y = results_t[[j]][i, ],
-          col = cols[j],
+          col = col[j],
           lty = (length(t):1)[i]
         ),
         args_lines
