@@ -41,17 +41,17 @@ simulate_IDE(
 
 \item{threshold}{The population density threshold below which becomes zero.}
 
-\item{kernel_sp1}{*An object of class \code{ecowave_kernel} for species 1.}
+\item{kernel_sp1}{An object of class \code{ecowave_kernel} for species 1.*}
 
-\item{kernel_sp2}{*An object of class \code{ecowave_kernel} for species 2.}
+\item{kernel_sp2}{An object of class \code{ecowave_kernel} for species 2.*}
 
-\item{params_kernel_sp1}{*A named list of parameter values for \code{kernel_sp1}.}
+\item{params_kernel_sp1}{A named list of parameter values for \code{kernel_sp1}.*}
 
-\item{params_kernel_sp2}{*A named list of parameter values for \code{kernel_sp2}.}
+\item{params_kernel_sp2}{A named list of parameter values for \code{kernel_sp2}.*}
 
-\item{init_sp1}{*A numeric vector of initial population densities for species 1.}
+\item{init_sp1}{A numeric vector of initial population densities for species 1.*}
 
-\item{init_sp2}{*A numeric vector of initial population densities for species 2.}
+\item{init_sp2}{A numeric vector of initial population densities for species 2.*}
 }
 \value{
 An object of class \code{ecowave_sim_IDE}, which is a list that contains
@@ -106,5 +106,5 @@ Population growth models: \link{ecowave_models}, \code{\link[=ecowave_model]{eco
 
 Dispersal kernels: \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
 
-Methods: \code{\link[=plot.ecowave_sim_IDE]{plot.ecowave_sim_IDE()}}
+Methods: \code{\link[=plot.ecowave_sim_IDE]{plot.ecowave_sim_IDE()}}, \code{\link[=wave_speed.ecowave_sim_IDE]{wave_speed.ecowave_sim_IDE()}}
 }

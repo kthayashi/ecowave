@@ -9,12 +9,12 @@
 #' @param init A numeric vector of initial population densities.
 #' @param iterations The number of iterations for which to run the simulation.
 #' @param threshold The population density threshold below which becomes zero.
-#' @param kernel_sp1 *An object of class `ecowave_kernel` for species 1.
-#' @param kernel_sp2 *An object of class `ecowave_kernel` for species 2.
-#' @param params_kernel_sp1 *A named list of parameter values for `kernel_sp1`.
-#' @param params_kernel_sp2 *A named list of parameter values for `kernel_sp2`.
-#' @param init_sp1 *A numeric vector of initial population densities for species 1.
-#' @param init_sp2 *A numeric vector of initial population densities for species 2.
+#' @param kernel_sp1 An object of class `ecowave_kernel` for species 1.*
+#' @param kernel_sp2 An object of class `ecowave_kernel` for species 2.*
+#' @param params_kernel_sp1 A named list of parameter values for `kernel_sp1`.*
+#' @param params_kernel_sp2 A named list of parameter values for `kernel_sp2`.*
+#' @param init_sp1 A numeric vector of initial population densities for species 1.*
+#' @param init_sp2 A numeric vector of initial population densities for species 2.*
 #'
 #' @details
 #' If parameters for models or kernels are not supplied, default parameters
@@ -42,7 +42,7 @@
 #'
 #' Dispersal kernels: [ecowave_kernels], [ecowave_kernel()]
 #'
-#' Methods: [plot.ecowave_sim_IDE()]
+#' Methods: [plot.ecowave_sim_IDE()], [wave_speed.ecowave_sim_IDE()]
 #'
 #' @export
 #'
