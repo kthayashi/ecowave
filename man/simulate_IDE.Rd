@@ -85,21 +85,26 @@ sim1 <- simulate_IDE(
   kernel = normal()
 )
 
-# Inspect simulation object
+# Inspect simulation output
 print(sim1)
 
 # Plot simulation results at select times
 plot(sim1, t = c(40, 50, 60), legend = TRUE)
 
+# Compute numerical estimate of wave speed
+wave_speed(sim1, from = 50, to = 60)
+
+
 # Two-species simulation with default parameters
 # Both species default to the same dispersal kernel
 sim2 <- simulate_IDE(
   model = beverton_holt(2),
-  kernel = normal(),
-  iterations = 200
+  kernel = normal()
 )
 print(sim2)
-plot(sim2, t = c(50, 100, 150), legend = TRUE)
+plot(sim2, t = c(40, 50, 60), legend = TRUE)
+wave_speed(sim2, from = 50, to = 60, sp = 1)
+wave_speed(sim2, from = 50, to = 60, sp = 2)
 }
 \seealso{
 Population growth models: \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}

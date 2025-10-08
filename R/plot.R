@@ -28,15 +28,17 @@ plot.ecowave_sim_IDE <- function(x,
                                  ...) {
   checkmate::assert_class(x, "ecowave_sim_IDE")
 
+  iterations <- x$config$iterations
   checkmate::assert_integerish(
     t,
     lower = 0,
-    upper = x$config$iterations,
+    upper = iterations,
     min.len = 1,
-    max.len = x$config$iterations + 1
+    max.len = iterations + 1
   )
 
-  checkmate::assert_vector(col, min.len = x$model$n_sp, max.len = 2)
+  n_sp <- x$model$n_sp
+  checkmate::assert_vector(col, min.len = n_sp, max.len = 2)
 
   checkmate::assert_logical(legend, len = 1)
 
@@ -108,7 +110,6 @@ plot.ecowave_sim_IDE <- function(x,
   do.call("plot", .args_plot)
 
   # Add lines
-  n_sp <- x$model$n_sp
   for (i in 1:length(t)) {
     for (j in 1:n_sp) {
       # Prepare lines arguments

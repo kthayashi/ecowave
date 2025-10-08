@@ -13,6 +13,7 @@ wave_speed(x, ...)
   from = NULL,
   to = NULL,
   threshold = 0.05,
+  buffer = 0,
   sp = NULL,
   ...
 )
@@ -22,30 +23,37 @@ wave_speed(x, ...)
 
 \item{...}{Other potential arguments.}
 
-\item{method}{Compute the wave speed with:
+\item{method}{Compute wave speed with:
 \itemize{
 \item \code{"numerical"}: numerical simulation results (the default).
 \item \code{"analytical"}: the analytical solution (if available).
 }}
 
-\item{from}{The initial time step for numerical calculation of the wave
-speed, where 0 \eqn{\leq} \code{from} \eqn{<} \code{iterations}.*}
+\item{from}{The initial time step for numerical calculation of wave speed.*}
 
-\item{to}{The final time step for numerical calculation of the wave speed,
-where \code{from} \eqn{<} \code{to} \eqn{\leq} \code{iterations}.*}
+\item{to}{The final time step for numerical calculation of wave speed.*}
 
 \item{threshold}{The population density threshold for the wave edge.*}
 
-\item{sp}{The species for which to compute the wave speed (1 or 2). Ignored
-for single-species models.}
+\item{buffer}{The number of nodes by which the wave edge must be separated
+from the edge of the spatial domain when calculating wave speed. If the
+wave edge is within or equal to \code{buffer} number of nodes from the domain
+edge, wave speed for the corresponding wave edge is returned as \code{NA}.
+Default is 0; increase to help reduce risk of unintended edge effects, or
+set to \code{NULL} to turn off this behavior.*}
+
+\item{sp}{The species for which to compute wave speed (1 or 2). Ignored for
+single-species models.}
 }
 \value{
-For \code{method = "numerical"}, a numeric vector of length 2 whose
-elements correspond to the wave speeds of the left and right wave edges (in
-order). Here, positive wave speeds indicate that the wave edge is moving
-rightward, whereas negative wave speeds indicate that the wave edge is
-moving leftward. For \code{method = "analytical"}, a non-negative numeric vector
-of length 1 corresponding to the analytical solution for the wave speed.
+For \code{method = "numerical"}, a numeric vector of length 2 whose elements
+correspond to the wave speeds of the left and right wave edges (in order).
+Here, positive values indicate that the wave edge is moving rightward,
+whereas negative values indicate that the wave edge is moving leftward. See
+also argument \code{buffer}.
+
+For \code{method = "analytical"}, a non-negative numeric vector of length 1
+corresponding to the analytical solution for the asymptotic wave speed.
 }
 \description{
 Compute the traveling wave speed for an IDE
@@ -64,6 +72,34 @@ were absent), whereas \code{method = "numerical"} returns the realized wave spee
 calculated in the presence of the other species.
 
 *For \code{method = "numerical"} only.
+}
+\examples{
+# Single-species simulation with default parameters
+sim1 <- simulate_IDE(
+  model = beverton_holt(1),
+  kernel = normal()
+)
+
+# Inspect simulation output
+print(sim1)
+
+# Plot simulation results at select times
+plot(sim1, t = c(40, 50, 60), legend = TRUE)
+
+# Compute numerical estimate of wave speed
+wave_speed(sim1, from = 50, to = 60)
+
+
+# Two-species simulation with default parameters
+# Both species default to the same dispersal kernel
+sim2 <- simulate_IDE(
+  model = beverton_holt(2),
+  kernel = normal()
+)
+print(sim2)
+plot(sim2, t = c(40, 50, 60), legend = TRUE)
+wave_speed(sim2, from = 50, to = 60, sp = 1)
+wave_speed(sim2, from = 50, to = 60, sp = 2)
 }
 \seealso{
 \code{\link[=simulate_IDE]{simulate_IDE()}}
