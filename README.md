@@ -144,8 +144,11 @@ plot(sim2, t = c(100, 150), legend = TRUE)
 ![](man/figures/README-plot-sim2-1.png)<!-- -->
 
 ``` r
+# Wave speed for species 1 (red)
 wave_speed(sim2, from = 100, to = 150, sp = 1)
 #> [1]        NA 0.1181641
+
+# Wave speed for species 2 (blue)
 wave_speed(sim2, from = 100, to = 150, sp = 2)
 #> [1] -0.05761719          NA
 ```

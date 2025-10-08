@@ -105,6 +105,9 @@ plot(sim2, t = c(100, 150), legend = TRUE)
 ```
 
 ```{r ws-sim2}
+# Wave speed for species 1 (red)
 wave_speed(sim2, from = 100, to = 150, sp = 1)
+
+# Wave speed for species 2 (blue)
 wave_speed(sim2, from = 100, to = 150, sp = 2)
 ```
