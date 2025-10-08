@@ -6,7 +6,7 @@
 \alias{ecowave-package}
 \title{ecowave: Simulate Ecotones as Traveling Population Waves}
 \description{
-Conduct numerical simulation and analysis of integrodifference equations for the spatial population dynamics of ecological invasions and ecotones, in which population spread manifests as traveling waves.
+Simulate and analyze ecological invasions and ecotones using integrodifference equations, in which population spread manifests as traveling waves.
 }
 \seealso{
 Useful links:
@@ -18,6 +18,11 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Kenji T. Hayashi \email{kenji.hayashi@rice.edu} (\href{https://orcid.org/0000-0002-7598-1865}{ORCID})
+
+Authors:
+\itemize{
+  \item Tom E. X. Miller \email{tom.miller@rice.edu} (\href{https://orcid.org/0000-0003-3208-6067}{ORCID})
+}
 
 }
 \keyword{internal}
