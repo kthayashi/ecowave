@@ -48,10 +48,7 @@
 #'
 #' @examples
 #' # Single-species simulation with default parameters
-#' sim1 <- simulate_IDE(
-#'   model = beverton_holt(1),
-#'   kernel = normal()
-#' )
+#' sim1 <- simulate_IDE(model = beverton_holt(1), kernel = normal())
 #'
 #' # Inspect simulation output
 #' print(sim1)
@@ -59,20 +56,84 @@
 #' # Plot simulation results at select times
 #' plot(sim1, t = c(40, 50, 60), legend = TRUE)
 #'
-#' # Compute numerical estimate of wave speed
+#' # Compute numerical estimates of wave speed
 #' wave_speed(sim1, from = 50, to = 60)
+#'
+#'
+#' # Single-species simulation with custom parameters
+#' sim2 <- simulate_IDE(
+#'   model = beverton_holt(1),
+#'   kernel = normal(),
+#'   params_model = list(lambda = 2, alpha = 0.2),
+#'   params_kernel = list(sd = 0.3)
+#' )
+#' print(sim2)
+#' plot(sim2, t = c(40, 50, 60), legend = TRUE)
+#' wave_speed(sim2, from = 50, to = 60)
+#'
+#'
+#' # Customize the spatial domain and initial conditions
+#' # Here, initialize the population around the center of the spatial domain
+#' nodes <- 2^9 + 1
+#' init1 <- rep(1, 5)
+#' init0 <- rep(0, (nodes - length(init1)) / 2)
+#' sim3 <- simulate_IDE(
+#'   model = beverton_holt(1),
+#'   kernel = normal(),
+#'   params_model = list(lambda = 2, alpha = 0.2),
+#'   params_kernel = list(sd = 0.3),
+#'   diameter = 40,
+#'   nodes = nodes,
+#'   init = c(init0, init1, init0)
+#' )
+#' print(sim3)
+#' plot(sim3, t = c(20, 30, 40), legend = TRUE)
+#' wave_speed(sim3, from = 30, to = 40)
 #'
 #'
 #' # Two-species simulation with default parameters
 #' # Both species default to the same dispersal kernel
-#' sim2 <- simulate_IDE(
+#' sim4 <- simulate_IDE(model = beverton_holt(2), kernel = normal())
+#' print(sim4)
+#' plot(sim4, t = c(40, 50, 60), legend = TRUE)
+#' wave_speed(sim4, from = 50, to = 60, sp = 1)
+#' wave_speed(sim4, from = 50, to = 60, sp = 2)
+#'
+#'
+#' # Two-species simulation with custom parameters
+#' # Dispersal kernel parameters can be specified for each species
+#' sim5 <- simulate_IDE(
 #'   model = beverton_holt(2),
-#'   kernel = normal()
+#'   kernel = normal(),
+#'   params_model = list(
+#'     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
+#'     lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+#'   ),
+#'   params_kernel_sp1 = list(sd = 0.3),
+#'   params_kernel_sp2 = list(sd = 0.6)
 #' )
-#' print(sim2)
-#' plot(sim2, t = c(40, 50, 60), legend = TRUE)
-#' wave_speed(sim2, from = 50, to = 60, sp = 1)
-#' wave_speed(sim2, from = 50, to = 60, sp = 2)
+#' print(sim5)
+#' plot(sim5, t = c(40, 50, 60), legend = TRUE)
+#' wave_speed(sim5, from = 50, to = 60, sp = 1)
+#' wave_speed(sim5, from = 50, to = 60, sp = 2)
+#'
+#'
+#' # Alternatively, species can have different dispersal kernel functions
+#' sim6 <- simulate_IDE(
+#'   model = beverton_holt(2),
+#'   kernel_sp1 = normal(),
+#'   kernel_sp2 = exponential(),
+#'   params_model = list(
+#'     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
+#'     lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+#'   ),
+#'   params_kernel_sp1 = list(sd = 0.3),
+#'   params_kernel_sp2 = list(rate = 3)
+#' )
+#' print(sim6)
+#' plot(sim6, t = c(40, 50, 60), legend = TRUE)
+#' wave_speed(sim6, from = 50, to = 60, sp = 1)
+#' wave_speed(sim6, from = 50, to = 60, sp = 2)
 simulate_IDE <- function(model,
                          kernel = NULL,
                          params_model = NULL,
