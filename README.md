@@ -60,9 +60,9 @@ and a normal (or Gaussian) dispersal kernel:
 #> stats::dnorm(x, mean = 0, sd = sd)
 ```
 
-To run the simulation, we pass our `model` and `kernel` to
-`simulate_IDE()` along with (optional) custom parameter values and
-configurations:
+To simulate spatial population dynamics, we supply our `model` and
+`kernel` to `simulate_IDE()` along with (optional) custom parameter
+values and configurations:
 
 ``` r
 sim1 <- simulate_IDE(
