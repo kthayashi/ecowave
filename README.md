@@ -13,9 +13,9 @@ ecowave is an R package for simulating and analyzing ecological
 invasions and ecotones using integrodifference equations (IDEs), in
 which population spread manifests as traveling waves. A handful of
 population growth models and dispersal kernels are provided, with
-support for both single- and two-species cases. Users can also define
-and use their own models and kernels. Methods are provided for
-inspecting, plotting, and analyzing simulation results.
+support for single- and two-species cases. Users can also define and use
+their own models and kernels. Methods are provided for inspecting,
+plotting, and analyzing simulation results.
 
 ## Installation
 
@@ -34,8 +34,8 @@ library(ecowave)
 
 We start by specifying a population growth model and a dispersal kernel,
 which together describe how populations grow locally and disperse across
-the spatial domain as described by an integrodifference equation (IDE)
-of the general form:
+the spatial domain as described by an integrodifference equation of the
+general form:
 
 $$
 N_{t+1}(x) = \int K(x - y) \ G(N_t(y)) \ dy
@@ -97,7 +97,7 @@ We can plot the simulation results at select time steps as:
 plot(sim1, t = c(50, 100, 150, 200), legend = TRUE)
 ```
 
-<img src="man/figures/README-plot-sim1-1.png" width="75%" style="display: block; margin: auto;" />
+![](man/figures/README-plot-sim1-1.png)<!-- -->
 
 We can also calculate the traveling wave speed between two time steps
 as:
@@ -141,7 +141,7 @@ print(sim2)
 plot(sim2, t = c(100, 150), legend = TRUE)
 ```
 
-<img src="man/figures/README-plot-sim2-1.png" width="75%" style="display: block; margin: auto;" />
+![](man/figures/README-plot-sim2-1.png)<!-- -->
 
 ``` r
 wave_speed(sim2, from = 100, to = 150, sp = 1)

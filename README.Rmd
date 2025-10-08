@@ -8,9 +8,7 @@ output: github_document
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  fig.path = "man/figures/README-",
-  fig.align = "center",
-  out.width = "75%"
+  fig.path = "man/figures/README-"
 )
 ```
 
@@ -21,7 +19,7 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-ecowave is an R package for simulating and analyzing ecological invasions and ecotones using integrodifference equations (IDEs), in which population spread manifests as traveling waves. A handful of population growth models and dispersal kernels are provided, with support for both single- and two-species cases. Users can also define and use their own models and kernels. Methods are provided for inspecting, plotting, and analyzing simulation results.
+ecowave is an R package for simulating and analyzing ecological invasions and ecotones using integrodifference equations (IDEs), in which population spread manifests as traveling waves. A handful of population growth models and dispersal kernels are provided, with support for single- and two-species cases. Users can also define and use their own models and kernels. Methods are provided for inspecting, plotting, and analyzing simulation results.
 
 ## Installation
 
@@ -38,7 +36,7 @@ pak::pkg_install("kthayashi/ecowave")
 library(ecowave)
 ```
 
-We start by specifying a population growth model and a dispersal kernel, which together describe how populations grow locally and disperse across the spatial domain as described by an integrodifference equation (IDE) of the general form:
+We start by specifying a population growth model and a dispersal kernel, which together describe how populations grow locally and disperse across the spatial domain as described by an integrodifference equation of the general form:
 
 $$
 N_{t+1}(x) = \int K(x - y) \ G(N_t(y)) \ dy
