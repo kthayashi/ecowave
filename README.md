@@ -97,7 +97,7 @@ We can plot the simulation results at select time steps as:
 plot(sim1, t = c(50, 100, 150, 200), legend = TRUE)
 ```
 
-![](man/figures/README-plot-sim1-1.png)<!-- -->
+<img src="man/figures/README-plot-sim1-1.png" width="100%" />
 
 We can also calculate the traveling wave speed between two time steps
 as:
@@ -141,7 +141,7 @@ print(sim2)
 plot(sim2, t = c(100, 150), legend = TRUE)
 ```
 
-![](man/figures/README-plot-sim2-1.png)<!-- -->
+<img src="man/figures/README-plot-sim2-1.png" width="100%" />
 
 ``` r
 # Wave speed for species 1 (red)
