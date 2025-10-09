@@ -4,12 +4,13 @@ output: github_document
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-```{r, include = FALSE}
+```{r, include=FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   fig.path = "man/figures/README-",
-  out.width = "100%"
+  out.width = "100%",
+  dpi = 150
 )
 ```
 
@@ -26,7 +27,7 @@ ecowave is an R package for simulating and analyzing ecological invasions and ec
 
 Install ecowave from GitHub:
 
-```{r install, eval = FALSE}
+```{r install, eval=FALSE}
 # install.packages("pak")
 pak::pkg_install("kthayashi/ecowave")
 ```
