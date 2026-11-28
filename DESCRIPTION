@@ -13,7 +13,7 @@ Description: Simulate and analyze ecological invasions and ecotones using
 URL: https://github.com/kthayashi/ecowave
 BugReports: https://github.com/kthayashi/ecowave/issues
 Depends:
-    R (>= 4.1.0)
+    R (>= 4.4.0)
 Imports: 
     checkmate,
     graphics,
@@ -21,4 +21,4 @@ Imports:
     utils
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.0.0

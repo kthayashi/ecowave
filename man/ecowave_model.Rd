@@ -2,41 +2,22 @@
 % Please edit documentation in R/models.R
 \name{ecowave_model}
 \alias{ecowave_model}
-\alias{ecowave_model_1sp}
-\alias{ecowave_model_2sp}
 \title{Create a population growth model}
 \usage{
-ecowave_model(N = NULL, N1 = NULL, N2 = NULL, params, n_sp, id = NULL)
-
-ecowave_model_1sp(N, params, id = NULL)
-
-ecowave_model_2sp(N1, N2, params, id = NULL)
+ecowave_model(exprs, params = NULL, name = NULL)
 }
 \arguments{
-\item{N}{An expression for population density.}
+\item{exprs}{A named list of unevaluated expressions that define the model.}
 
-\item{N1}{An expression for population density of species 1.}
+\item{params}{An optional named list of default parameter values.}
 
-\item{N2}{An expression for population density of species 2.}
-
-\item{params}{A named list of default parameter values.}
-
-\item{n_sp}{The number of species in the model (1 or 2).}
-
-\item{id}{An optional name for the model.}
+\item{name}{An optional name for the model.}
 }
 \value{
 An object of class \code{ecowave_model}.
 }
 \description{
 Create a population growth model
-}
-\details{
-For single-species models, the expression supplied to \code{N} must contain the
-variable \code{N}, which represents population density. For two-species models,
-the expressions supplied to \code{N1} and \code{N2} must together contain the variables
-\code{N1} and \code{N2}, which represent the population densities of species 1 and
-species 2, respectively.
 }
 \examples{
 # Geometric growth model

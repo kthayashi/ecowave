@@ -21,6 +21,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Kenji T. Hayashi \email{kenji.hayashi@rice.edu} (\href{https://orcid.org/0000-0002-7598-1865}{ORCID})
   \item Tom E. X. Miller \email{tom.miller@rice.edu} (\href{https://orcid.org/0000-0003-3208-6067}{ORCID})
 }
 

@@ -134,19 +134,9 @@ ricker <- function(n_sp) {
 
 #' Create a population growth model
 #'
-#' @param N An expression for population density.
-#' @param N1 An expression for population density of species 1.
-#' @param N2 An expression for population density of species 2.
-#' @param params A named list of default parameter values.
-#' @param n_sp The number of species in the model (1 or 2).
-#' @param id An optional name for the model.
-#'
-#' @details
-#' For single-species models, the expression supplied to `N` must contain the
-#' variable `N`, which represents population density. For two-species models,
-#' the expressions supplied to `N1` and `N2` must together contain the variables
-#' `N1` and `N2`, which represent the population densities of species 1 and
-#' species 2, respectively.
+#' @param exprs A named list of unevaluated expressions that define the model.
+#' @param params An optional named list of default parameter values.
+#' @param name An optional name for the model.
 #'
 #' @returns An object of class `ecowave_model`.
 #' @seealso [ecowave_models]
@@ -186,85 +176,33 @@ ricker <- function(n_sp) {
 #'     lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
 #'   )
 #' )
-ecowave_model <- function(N = NULL,
-                          N1 = NULL,
-                          N2 = NULL,
-                          params,
-                          n_sp,
-                          id = NULL) {
-  checkmate::assert_choice(n_sp, choices = c(1, 2))
-
-  if (n_sp == 1) {
-    expr <- substitute(N)
-    checkmate::assert_false(is.null(expr), .var.name = "is.null(N)")
-
-    x <- list(N = expr)
-
-    validate_ecowave_model(
-      new_ecowave_model(x, params = params, n_sp = 1, id = id)
-    )
-  } else {
-    expr1 <- substitute(N1)
-    checkmate::assert_false(is.null(expr1), .var.name = "is.null(N1)")
-
-    expr2 <- substitute(N2)
-    checkmate::assert_false(is.null(expr2), .var.name = "is.null(N2)")
-
-    x <- list(N1 = expr1, N2 = expr2)
-
-    validate_ecowave_model(
-      new_ecowave_model(x, params = params, n_sp = 2, id = id)
-    )
-  }
-}
-
-#' @rdname ecowave_model
-#' @export
-ecowave_model_1sp <- function(N, params, id = NULL) {
-  checkmate::assert_false(missing(N))
-
-  x <- list(N = substitute(N))
-
-  validate_ecowave_model(
-    new_ecowave_model(x, params = params, n_sp = 1, id = id)
-  )
-}
-
-#' @rdname ecowave_model
-#' @export
-ecowave_model_2sp <- function(N1, N2, params, id = NULL) {
-  checkmate::assert_false(missing(N1))
-  checkmate::assert_false(missing(N2))
-
-  x <- list(N1 = substitute(N1), N2 = substitute(N2))
-
-  validate_ecowave_model(
-    new_ecowave_model(x, params = params, n_sp = 2, id = id)
-  )
+ecowave_model <- function(exprs, params = NULL, name = NULL) {
+  params <- params %||% list()
+  name <- name %||% character()
+  x <- new_ecowave_model(exprs, params = params, name = name)
+  validate_ecowave_model(x)
 }
 
 #' Construct an object of class `ecowave_model`
 #'
-#' @param x A named list of expressions that define the model.
 #' @inheritParams ecowave_model
 #'
 #' @returns An object of class `ecowave_model`.
 #' @noRd
-new_ecowave_model <- function(x = list(),
+new_ecowave_model <- function(exprs = list(),
                               params = list(),
-                              n_sp = numeric(),
-                              id = character()) {
-  checkmate::assert_list(x, types = "call")
-  checkmate::assert_list(params, types = "numeric")
-  checkmate::assert_numeric(n_sp)
-  checkmate::assert_character(id, null.ok = TRUE)
+                              name = character()) {
+  checkmate::assert_list(exprs)
+  checkmate::assert_list(params)
+  checkmate::assert_character(name)
 
   structure(
-    x,
-    class = c("ecowave_model", "list"),
-    params = params,
-    n_sp = n_sp,
-    id = id
+    list(
+      exprs = exprs,
+      params = params,
+      name = name
+    ),
+    class = c("ecowave_model", "list")
   )
 }
 
@@ -275,33 +213,44 @@ new_ecowave_model <- function(x = list(),
 #' @returns `x`, if valid.
 #' @noRd
 validate_ecowave_model <- function(x) {
-  n_sp <- attr(x, "n_sp")
-  checkmate::assert_choice(n_sp, choices = c(1, 2))
-
-  checkmate::assert_list(x, types = "call", len = n_sp)
-
-  lhs <- if (n_sp == 1) "N" else c("N1", "N2")
-  checkmate::assert_names(
-    names(x),
-    type = "unique",
-    identical.to = lhs
+  # exprs must be a non-empty list of calls/names with unique names
+  exprs <- x$exprs
+  checkmate::assert_list(
+    exprs,
+    types = c("call", "name"),
+    min.len = 1,
+    names = "strict"
   )
 
-  params <- attr(x, "params")
-  checkmate::assert_list(params, types = "numeric", names = "unique")
+  # All state variables (LHS) must be present in the RHS of exprs
+  vars <- unlist(lapply(exprs, all.vars))
+  checkmate::assert_subset(names(exprs), vars)
 
-  vars <- unique(unlist(lapply(x, all.vars), use.names = FALSE))
-  checkmate::assert_names(
-    c(names(params), lhs),
-    type = "unique",
-    permutation.of = vars
-  )
+  # params must be a list of numeric elements with unique names
+  params <- x$params
+  checkmate::assert_list(params, types = "numeric", names = "strict")
 
-  len_params <- unlist(lapply(params, length), use.names = FALSE)
-  checkmate::assert_true(all(len_params %in% c(1, max(len_params))))
+  # params must not include state variables
+  checkmate::assert_disjunct(names(params), names(exprs))
 
-  id <- attr(x, "id")
-  checkmate::assert_string(id, null.ok = TRUE)
+  # params must include only non-state variables present in exprs
+  ns_vars <- vars[!(vars %in% names(exprs))]
+  checkmate::assert_subset(names(params), ns_vars)
+
+  # All elements of params must have one or the same number of element(s)
+  # All elements of params must also not be empty
+  if (length(params) > 0) {
+    checkmate::assert_true({
+      len_params <- sapply(params, length)
+      all(len_params %in% c(1, max(1, len_params)))
+    })
+  }
+
+  # name must be a character string
+  name <- x$name
+  if (length(name) > 0) {
+    checkmate::assert_string(name)
+  }
 
   x
 }
@@ -314,11 +263,13 @@ validate_ecowave_model <- function(x) {
 #' @seealso [ecowave_models], [ecowave_model()]
 #' @export
 print.ecowave_model <- function(x, ...) {
-  if (length(x) > 0) {
-    cat(paste(names(x), "=", lapply(x, deparse), collapse = "\n"), "\n")
-  } else {
-    print.default(x)
+  exprs <- x$exprs
+  if (length(exprs) == 0) {
+    return(NextMethod())
   }
+
+  cat(paste(names(exprs), "=", sapply(exprs, deparse1), collapse = "\n"))
+  cat("\n")
 
   invisible(x)
 }
