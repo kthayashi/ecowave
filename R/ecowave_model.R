@@ -5,42 +5,29 @@
 #' @param name An optional name for the model.
 #'
 #' @returns An object of class `ecowave_model`.
-#' @seealso [ecowave_models]
 #' @export
+#'
+#' @seealso [ecowave_models]
 #'
 #' @examples
 #' # Geometric growth model
 #' geometric <- ecowave_model(
-#'   N = lambda * N,
+#'   alist(N = lambda * N),
 #'   params = list(lambda = 1.25),
-#'   n_sp = 1
+#'   name = "Geometric"
 #' )
 #'
-#' # or equivalently:
-#' geometric <- ecowave_model_1sp(
-#'   N = lambda * N,
-#'   params = list(lambda = 1.25)
-#' )
-#'
-#' # Generalized Beverton-Holt model
-#' beverton_holt_generalized <- ecowave_model(
-#'   N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
-#'   N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
-#'   params = list(
-#'     lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095, theta1 = 2,
-#'     lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
+#' # Beverton-Holt model (alternative parameterization)
+#' beverton_holt_alt <- ecowave_model(
+#'   alist(
+#'     N1 = lambda1 * N1 / (1 + beta1 * (N1 + alpha1 * N2)),
+#'     N2 = lambda2 * N2 / (1 + beta2 * (alpha2 * N1 + N2))
 #'   ),
-#'   n_sp = 2
-#' )
-#'
-#' # or equivalently:
-#' beverton_holt_generalized <- ecowave_model_2sp(
-#'   N1 = lambda1 * N1 / (1 + alpha11 * N1 + alpha12 * N2)^theta1,
-#'   N2 = lambda2 * N2 / (1 + alpha21 * N1 + alpha22 * N2)^theta2,
 #'   params = list(
-#'     lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095, theta1 = 2,
-#'     lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, theta2 = 2
-#'   )
+#'     lambda1 = 1.25, beta1 = 0.1, alpha1 = 0.95,
+#'     lambda2 = 1.25, beta2 = 0.1, alpha2 = 1.05
+#'   ),
+#'   name = "Alternative Beverton-Holt"
 #' )
 ecowave_model <- function(exprs, params = NULL, name = NULL) {
   params <- params %||% list()
@@ -126,8 +113,8 @@ validate_ecowave_model <- function(x) {
 #' @param x An object of class `ecowave_model`.
 #' @param ... Other potential arguments.
 #'
-#' @seealso [ecowave_models], [ecowave_model()]
 #' @export
+#' @noRd
 print.ecowave_model <- function(x, ...) {
   exprs <- x$exprs
   if (length(exprs) == 0) {

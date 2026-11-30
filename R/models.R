@@ -6,8 +6,9 @@
 #' The following models are provided as one- or two-species systems:
 #'
 #' @returns An object of class `ecowave_model`.
-#' @seealso [ecowave_model()]
 #' @name ecowave_models
+#'
+#' @seealso [ecowave_model()]
 #'
 #' @examples
 #' # Get one- or two-species versions of a model
