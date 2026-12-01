@@ -4,26 +4,20 @@
 \alias{ecowave_kernel}
 \title{Create a dispersal kernel}
 \usage{
-ecowave_kernel(x, params, id = NULL)
+ecowave_kernel(expr, params = NULL, name = NULL)
 }
 \arguments{
-\item{x}{An expression that defines the kernel.}
+\item{expr}{A named list comprised of a single unevaluated expression.}
 
-\item{params}{A named list of default parameter values.}
+\item{params}{An optional named list of default parameter values.}
 
-\item{id}{An optional name for the kernel.}
+\item{name}{An optional name for the kernel.}
 }
 \value{
 An object of class \code{ecowave_kernel}.
 }
 \description{
 Create a dispersal kernel
-}
-\details{
-The expression supplied to \code{x} must contain the variable \code{x}, which
-represents the distances over which to compute dispersal probabilities. This
-expression should be defined to return unstandardized kernels (i.e., those
-that do not necessarily sum to one).
 }
 \examples{
 # Uniform dispersal kernel

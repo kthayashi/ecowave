@@ -1,6 +1,6 @@
 #' Create a population growth model
 #'
-#' @param exprs A named list of unevaluated expressions that define the model.
+#' @param exprs A named list of unevaluated expressions.
 #' @param params An optional named list of default parameter values.
 #' @param name An optional name for the model.
 #'
@@ -90,6 +90,7 @@ validate_ecowave_model <- function(x) {
   ns_vars <- vars[!(vars %in% names(exprs))]
   checkmate::assert_subset(names(params), ns_vars)
 
+  # If supplied:
   # All elements of params must have one or the same number of element(s)
   # All elements of params must also not be empty
   if (length(params) > 0) {
@@ -99,7 +100,7 @@ validate_ecowave_model <- function(x) {
     })
   }
 
-  # name must be a character string
+  # If supplied, name must be a character string
   name <- x$name
   if (length(name) > 0) {
     checkmate::assert_string(name)

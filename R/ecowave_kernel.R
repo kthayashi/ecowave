@@ -1,18 +1,13 @@
 #' Create a dispersal kernel
 #'
-#' @param x An expression that defines the kernel.
-#' @param params A named list of default parameter values.
-#' @param id An optional name for the kernel.
-#'
-#' @details
-#' The expression supplied to `x` must contain the variable `x`, which
-#' represents the distances over which to compute dispersal probabilities. This
-#' expression should be defined to return unstandardized kernels (i.e., those
-#' that do not necessarily sum to one).
+#' @param expr A named list comprised of a single unevaluated expression.
+#' @param params An optional named list of default parameter values.
+#' @param name An optional name for the kernel.
 #'
 #' @returns An object of class `ecowave_kernel`.
-#' @seealso [ecowave_kernels]
 #' @export
+#'
+#' @seealso [ecowave_kernels]
 #'
 #' @examples
 #' # Uniform dispersal kernel
@@ -20,12 +15,11 @@
 #'   stats::dunif(x, min = min, max = max),
 #'   params = list(min = -1, max = 1)
 #' )
-ecowave_kernel <- function(x, params, id = NULL) {
-  checkmate::assert_false(missing(x))
-
-  validate_ecowave_kernel(
-    new_ecowave_kernel(substitute(x), params = params, id = id)
-  )
+ecowave_kernel <- function(expr, params = NULL, name = NULL) {
+  params <- params %||% list()
+  name <- name %||% character()
+  x <- new_ecowave_kernel(expr, params = params, name = name)
+  validate_ecowave_kernel(x)
 }
 
 #' Construct an object of class `ecowave_kernel`
@@ -34,14 +28,21 @@ ecowave_kernel <- function(x, params, id = NULL) {
 #'
 #' @returns An object of class `ecowave_kernel`.
 #' @noRd
-new_ecowave_kernel <- function(x = call("function"),
+new_ecowave_kernel <- function(expr = list(),
                                params = list(),
-                               id = character()) {
-  checkmate::assert_class(x, classes = "call")
-  checkmate::assert_list(params, types = "numeric")
-  checkmate::assert_character(id, null.ok = TRUE)
+                               name = character()) {
+  checkmate::assert_list(expr)
+  checkmate::assert_list(params)
+  checkmate::assert_character(name)
 
-  structure(x, class = c("ecowave_kernel", "call"), params = params, id = id)
+  structure(
+    list(
+      expr = expr,
+      params = params,
+      name = name
+    ),
+    class = c("ecowave_kernel", "list")
+  )
 }
 
 #' Validate an object of class `ecowave_kernel`
@@ -51,23 +52,45 @@ new_ecowave_kernel <- function(x = call("function"),
 #' @returns `x`, if valid.
 #' @noRd
 validate_ecowave_kernel <- function(x) {
-  checkmate::assert_class(x, classes = "call")
-
-  params <- attr(x, "params")
-  checkmate::assert_list(params, types = "numeric", names = "unique")
-
-  vars <- all.vars(x)
-  checkmate::assert_names(
-    c(names(params), "x"),
-    type = "unique",
-    permutation.of = vars
+  # expr must be a named list comprised of a single call/name
+  expr <- x$expr
+  checkmate::assert_list(
+    expr,
+    types = c("call", "name"),
+    len = 1,
+    names = "strict"
   )
 
-  len_params <- unlist(lapply(params, length), use.names = FALSE)
-  checkmate::assert_true(all(len_params == 1))
+  # The random variable (LHS) must be present in the RHS of expr
+  vars <- all.vars(expr[[1]])
+  checkmate::assert_subset(names(expr), vars)
 
-  id <- attr(x, "id")
-  checkmate::assert_string(id, null.ok = TRUE)
+  # params must be a list of numeric elements with unique names
+  params <- x$params
+  checkmate::assert_list(params, types = "numeric", names = "strict")
+
+  # params must not include the random variable
+  checkmate::assert_disjunct(names(params), names(expr))
+
+  # params must include only the non-random variables present in expr
+  nr_vars <- vars[!(vars %in% names(expr))]
+  checkmate::assert_subset(names(params), nr_vars)
+
+  # If supplied:
+  # All elements of params must have exactly one element
+  # All elements of params must also not be empty
+  if (length(params) > 0) {
+    checkmate::assert_true({
+      len_params <- sapply(params, length)
+      all(len_params == 1)
+    })
+  }
+
+  # If supplied, name must be a character string
+  name <- x$name
+  if (length(name) > 0) {
+    checkmate::assert_string(name)
+  }
 
   x
 }
@@ -77,14 +100,16 @@ validate_ecowave_kernel <- function(x) {
 #' @param x An object of class `ecowave_kernel`.
 #' @param ... Other potential arguments.
 #'
-#' @seealso [ecowave_kernels], [ecowave_kernel()]
 #' @export
+#' @noRd
 print.ecowave_kernel <- function(x, ...) {
-  if (identical(x, new_ecowave_kernel())) {
-    print.default(x)
-  } else {
-    cat(deparse(x), "\n")
+  expr <- x$expr
+  if (length(expr) == 0) {
+    return(NextMethod())
   }
+
+  cat(paste0("K(", names(expr), ") = ", deparse1(expr[[1]])))
+  cat("\n")
 
   invisible(x)
 }

@@ -7,7 +7,7 @@
 ecowave_model(exprs, params = NULL, name = NULL)
 }
 \arguments{
-\item{exprs}{A named list of unevaluated expressions that define the model.}
+\item{exprs}{A named list of unevaluated expressions.}
 
 \item{params}{An optional named list of default parameter values.}
 
