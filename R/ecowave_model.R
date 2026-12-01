@@ -122,7 +122,11 @@ print.ecowave_model <- function(x, ...) {
     return(NextMethod())
   }
 
-  cat(paste(names(exprs), "=", sapply(exprs, deparse1), collapse = "\n"))
+  lhs <- paste0(names(exprs), "[t + 1]")
+  env <- sapply(names(exprs), \(x) str2lang(paste0(x, "[t]")))
+  rhs <- sapply(exprs, \(x) deparse1(do.call(substitute, list(x, env))))
+
+  cat(paste(lhs, "=", rhs, collapse = "\n"))
   cat("\n")
 
   invisible(x)

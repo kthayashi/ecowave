@@ -108,7 +108,10 @@ print.ecowave_kernel <- function(x, ...) {
     return(NextMethod())
   }
 
-  cat(paste0("K(", names(expr), ") = ", deparse1(expr[[1]])))
+  lhs <- paste0("K(", names(expr), ")")
+  rhs <- deparse1(expr[[1]])
+
+  cat(lhs, "=", rhs)
   cat("\n")
 
   invisible(x)
