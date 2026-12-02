@@ -4,44 +4,36 @@
 \alias{dispersal}
 \title{Compute dispersal probabilities}
 \usage{
-dispersal(distances, kernel, params = NULL, standardize = TRUE)
+dispersal(x, kernel, params = NULL, abs = TRUE, std = TRUE)
 }
 \arguments{
-\item{distances}{A numeric vector of distances over which to compute
-dispersal probabilities.}
+\item{x}{A numeric vector of distances.}
 
 \item{kernel}{An object of class \code{ecowave_kernel}.}
 
-\item{params}{A named list of parameter values. If \code{NULL} (the default),
-default parameters given by \code{params(kernel)} are used.}
+\item{params}{An optional named list of parameter values.}
 
-\item{standardize}{Logical: whether to standardize the dispersal kernel to
-sum to one. Default is \code{TRUE}.}
+\item{abs}{Logical: take the absolute values of \code{x}?}
+
+\item{std}{Logical: standardize the results to sum to one?}
 }
 \value{
-A numeric vector representing a discretized dispersal kernel over
-\code{distances}.
+A numeric vector of dispersal probabilities discretized over \code{x}.
 }
 \description{
 Compute dispersal probabilities
 }
 \examples{
 # Dispersal kernel with default parameters
-distances <- seq(-5, 5, by = 0.1)
-k <- dispersal(distances, kernel = normal())
-plot(distances, k, type = "b")
-
-# Alternatively, compute unstandardized probability densities
-distances <- seq(-5, 5, by = 0.1)
-d <- dispersal(distances, kernel = normal(), standardize = FALSE)
-plot(distances, d, type = "b")
+dispersal(seq(-5, 5, by = 0.1), kernel = normal())
 
 # Dispersal kernel with custom parameters
-distances <- seq(-5, 5, by = 0.1)
-params <- list(sd = 0.5)
-k <- dispersal(distances, kernel = normal(), params = params)
-plot(distances, k, type = "b")
+dispersal(
+  seq(-5, 5, by = 0.1),
+  kernel = normal(),
+  params = list(sigma = 0.5)
+)
 }
 \seealso{
-Dispersal kernels: \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
+\code{\link[=ecowave_kernel]{ecowave_kernel()}}, \link{ecowave_kernels}
 }

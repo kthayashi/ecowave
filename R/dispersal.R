@@ -1,57 +1,60 @@
 #' Compute dispersal probabilities
 #'
-#' @param distances A numeric vector of distances over which to compute
-#'   dispersal probabilities.
+#' @param x A numeric vector of distances.
 #' @param kernel An object of class `ecowave_kernel`.
-#' @param params A named list of parameter values. If `NULL` (the default),
-#'   default parameters given by `params(kernel)` are used.
-#' @param standardize Logical: whether to standardize the dispersal kernel to
-#'   sum to one. Default is `TRUE`.
+#' @param params An optional named list of parameter values.
+#' @param abs Logical: take the absolute values of `x`?
+#' @param std Logical: standardize the results to sum to one?
 #'
-#' @returns A numeric vector representing a discretized dispersal kernel over
-#'   `distances`.
-#' @seealso Dispersal kernels: [ecowave_kernels], [ecowave_kernel()]
+#' @returns A numeric vector of dispersal probabilities discretized over `x`.
 #' @export
+#'
+#' @seealso [ecowave_kernel()], [ecowave_kernels]
 #'
 #' @examples
 #' # Dispersal kernel with default parameters
-#' distances <- seq(-5, 5, by = 0.1)
-#' k <- dispersal(distances, kernel = normal())
-#' plot(distances, k, type = "b")
-#'
-#' # Alternatively, compute unstandardized probability densities
-#' distances <- seq(-5, 5, by = 0.1)
-#' d <- dispersal(distances, kernel = normal(), standardize = FALSE)
-#' plot(distances, d, type = "b")
+#' dispersal(seq(-5, 5, by = 0.1), kernel = normal())
 #'
 #' # Dispersal kernel with custom parameters
-#' distances <- seq(-5, 5, by = 0.1)
-#' params <- list(sd = 0.5)
-#' k <- dispersal(distances, kernel = normal(), params = params)
-#' plot(distances, k, type = "b")
-dispersal <- function(distances, kernel, params = NULL, standardize = TRUE) {
+#' dispersal(
+#'   seq(-5, 5, by = 0.1),
+#'   kernel = normal(),
+#'   params = list(sigma = 0.5)
+#' )
+dispersal <- function(x, kernel, params = NULL, abs = TRUE, std = TRUE) {
+  # kernel must be an object of class ecowave_kernel
   checkmate::assert_class(kernel, classes = "ecowave_kernel")
-  checkmate::assert_numeric(distances)
-  checkmate::assert_logical(standardize, len = 1)
 
-  if (!is.null(params)) {
-    checkmate::assert_list(
-      params,
-      types = "numeric",
-      len = length(params(kernel)),
-      names = "unique"
-    )
+  # params must be a list
+  params <- params %||% list()
+  checkmate::assert_list(params)
 
-    params(kernel) <- params
+  # abs must be logical of length 1
+  checkmate::assert_logical(abs, any.missing = FALSE, len = 1)
+
+  # std must be logical of length 1
+  checkmate::assert_logical(std, any.missing = FALSE, len = 1)
+
+  # x must be a non-empty numeric vector
+  checkmate::assert_numeric(x, min.len = 1)
+
+  # Modify parameters as supplied
+  kernel <- modify_params(kernel, val = params)
+
+  # Take absolute values of x if specified
+  if (abs) {
+    x <- abs(x)
   }
 
-  params <- params(kernel)
+  # Compute dispersal probabilities
+  x_list <- list(x)
+  names(x_list) <- names(kernel$expr)
+  k <- eval(kernel$expr[[1]], c(x_list, params(kernel)))
 
-  k <- eval(kernel, c(list(x = distances), params))
-
-  if (standardize) {
-    k / sum(k)
-  } else {
-    k
+  # Standardize results if specified
+  if (std) {
+    k <- k / sum(k)
   }
+
+  k
 }
