@@ -21,7 +21,6 @@ modify_params <- function(x, ...) {
   UseMethod("modify_params")
 }
 
-#' @rdname modify_params
 #' @export
 #' @noRd
 modify_params.ecowave_model <- function(x, ...) {
@@ -30,7 +29,6 @@ modify_params.ecowave_model <- function(x, ...) {
   x
 }
 
-#' @rdname modify_params
 #' @export
 #' @noRd
 modify_params.ecowave_kernel <- function(x, ...) {
