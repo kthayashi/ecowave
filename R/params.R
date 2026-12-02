@@ -23,9 +23,8 @@
 #' params(m)[["alpha"]] <- 0.1
 #'
 #' # or equivalently
-#' m <- modify_params(m, lambda = 2.5, alpha = 0.2)
-#' m <- modify_params(m, lambda = 1.25)
-#' m <- modify_params(m, alpha = 0.1)
+#' m <- modify_params(m, list(lambda = 2.5, alpha = 0.2))
+#' m <- modify_params(m, lambda = 1.25, alpha = 0.1)
 params <- function(x) {
   UseMethod("params")
 }

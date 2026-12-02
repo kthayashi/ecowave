@@ -2,22 +2,24 @@
 % Please edit documentation in R/modify_params.R
 \name{modify_params}
 \alias{modify_params}
-\title{Modify parameters values of models and kernels}
+\title{Modify parameter values of models and kernels}
 \usage{
-modify_params(x, ...)
+modify_params(x, val = NULL, ...)
 }
 \arguments{
 \item{x}{An object of class \code{ecowave_model} or \code{ecowave_kernel}.}
 
-\item{...}{Name-value pairs of parameters to modify.}
+\item{val}{A named list of parameter values to modify in \code{x}.}
+
+\item{...}{Name-value pairs of parameters to modify in \code{x}.}
 }
 \value{
 An object of class \code{ecowave_model} or \code{ecowave_kernel} for which default
-parameters have been modified. If no parameters are supplied in \code{...}, \code{x} is
-returned as supplied.
+parameters have been modified. If no parameter values are supplied, \code{x} is
+returned unmodified.
 }
 \description{
-Modify parameters values of models and kernels
+Modify parameter values of models and kernels
 }
 \details{
 \code{modify_params()} is a generic function with methods defined for classes
@@ -34,9 +36,8 @@ params(m)$lambda <- 1.25
 params(m)[["alpha"]] <- 0.1
 
 # or equivalently
-m <- modify_params(m, lambda = 2.5, alpha = 0.2)
-m <- modify_params(m, lambda = 1.25)
-m <- modify_params(m, alpha = 0.1)
+m <- modify_params(m, list(lambda = 2.5, alpha = 0.2))
+m <- modify_params(m, lambda = 1.25, alpha = 0.1)
 }
 \seealso{
 \code{\link[=params]{params()}}, \code{\link[=ecowave_model]{ecowave_model()}}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
