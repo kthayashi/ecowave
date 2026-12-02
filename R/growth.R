@@ -66,5 +66,7 @@ growth <- function(x, model, params = NULL) {
   g <- lapply(model$exprs, \(e) eval(e, c(x, params(model))))
 
   # Order output to match input
-  g[names(x)]
+  g <- g[names(x)]
+
+  g
 }

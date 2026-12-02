@@ -10,8 +10,8 @@
 #'
 #' @returns
 #' An object of class `ecowave_model` or `ecowave_kernel` for which default
-#' parameters have been modified. If no parameter values are supplied, `x` is
-#' returned unmodified.
+#' parameter values have been modified as supplied. If no parameter values are
+#' supplied, `x` is returned unmodified.
 #'
 #' @export
 #'

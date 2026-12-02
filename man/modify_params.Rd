@@ -15,8 +15,8 @@ modify_params(x, val = NULL, ...)
 }
 \value{
 An object of class \code{ecowave_model} or \code{ecowave_kernel} for which default
-parameters have been modified. If no parameter values are supplied, \code{x} is
-returned unmodified.
+parameter values have been modified as supplied. If no parameter values are
+supplied, \code{x} is returned unmodified.
 }
 \description{
 Modify parameter values of models and kernels
