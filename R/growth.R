@@ -1,82 +1,70 @@
 #' Compute population growth
 #'
-#' @param N Population density.
-#'   * For single-species models: a numeric vector.
-#'   * For two-species models: a named list whose elements are numeric vectors
-#'     for species 1 (`N1`) and species 2 (`N2`), respectively.
+#' @param x A named list of population densities at time \eqn{t}.
 #' @param model An object of class `ecowave_model`.
-#' @param params A named list of parameter values. If `NULL` (the default),
-#'   default parameters given by `params(model)` are used.
+#' @param params An optional named list of parameter values.
 #'
-#' @returns Population density after implementing population growth for a single
-#'   time step, returned in the same format as supplied to `N`.
-#' @seealso Population growth models: [ecowave_models], [ecowave_model()]
+#' @returns A named list of population densities at time \eqn{t + 1}.
 #' @export
 #'
-#' @examples
-#' # Single-species model with default parameters
-#' N <- 1
-#' growth(N, model = beverton_holt(1))
+#' @seealso [ecowave_model()], [ecowave_models]
 #'
-#' # Single-species model with custom parameters
-#' N <- 1
-#' params <- list(lambda = 2, alpha = 0.2)
-#' growth(N, model = beverton_holt(1), params = params)
+#' @examples
+#' # One-species model with default parameters
+#' growth(list(N = 1), model = beverton_holt(1))
+#'
+#' # One-species model with custom parameters
+#' growth(
+#'   list(N = 1),
+#'   model = beverton_holt(1),
+#'   params = list(lambda = 2, alpha = 0.2)
+#' )
 #'
 #' # Two-species model with default parameters
-#' N <- list(N1 = 1, N2 = 1)
-#' growth(N, model = beverton_holt(2))
+#' growth(list(N1 = 1, N2 = 1), model = beverton_holt(2))
 #'
 #' # Two-species model with custom parameters
-#' N <- list(N1 = 1, N2 = 1)
-#' params <- list(
-#'   lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-#'   lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+#' growth(
+#'   list(N1 = 1, N2 = 1),
+#'   model = beverton_holt(2),
+#'   params = list(
+#'     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
+#'     lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+#'   )
 #' )
-#' growth(N, model = beverton_holt(2), params = params)
-growth <- function(N, model, params = NULL) {
+growth <- function(x, model, params = NULL) {
+  # model must be an object of class ecowave_model
   checkmate::assert_class(model, classes = "ecowave_model")
 
-  n_sp <- attr(model, "n_sp")
+  # params must be a list
+  params <- params %||% list()
+  checkmate::assert_list(params)
 
-  if (n_sp == 1) {
-    checkmate::assert_numeric(N)
+  # x must be a named list of numeric elements
+  # x must also have the same length as exprs
+  checkmate::assert_list(
+    x,
+    types = "numeric",
+    len = length(model$exprs),
+    names = "strict"
+  )
 
-    len_N <- length(N)
-    N <- list(N = N)
-  } else {
-    checkmate::assert_list(N, types = "numeric", names = "unique")
+  # names of x must match those of exprs
+  checkmate::assert_permutation(names(x), names(model$exprs))
 
-    checkmate::assert_names(
-      names(N),
-      type = "unique",
-      identical.to = c("N1", "N2")
-    )
+  # All elements of x must have one or the same number of elements
+  # All elements of x must also not be empty
+  checkmate::assert_true({
+    len_x <- sapply(x, length)
+    all(len_x %in% c(1, max(1, len_x)))
+  })
 
-    len_N <- unlist(lapply(N, length), use.names = FALSE)
-    checkmate::assert_true(len_N[1] == len_N[2])
-  }
+  # Modify parameters as supplied
+  model <- modify_params(model, val = params)
 
-  if (!is.null(params)) {
-    checkmate::assert_list(
-      params,
-      types = "numeric",
-      len = length(params(model)),
-      names = "unique"
-    )
+  # Compute population growth
+  g <- lapply(model$exprs, \(e) eval(e, c(x, params(model))))
 
-    params(model) <- params
-  }
-
-  params <- params(model)
-  len_params <- unlist(lapply(params, length), use.names = FALSE)
-  checkmate::assert_true(all(len_params %in% c(1, len_N[1])))
-
-  g <- lapply(model, \(x) eval(x, c(N, params)))
-
-  if (n_sp == 1) {
-    unlist(g, use.names = FALSE)
-  } else {
-    g
-  }
+  # Order output to match input
+  g[names(x)]
 }

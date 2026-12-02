@@ -18,12 +18,12 @@
 #' params(m)
 #'
 #' # Modify default parameter values for a model
-#' params(m) <- list(lambda = 2.5, alpha = 0.2)
+#' params(m) <- list(lambda = 2, alpha = 0.2)
 #' params(m)$lambda <- 1.25
 #' params(m)[["alpha"]] <- 0.1
 #'
 #' # or equivalently
-#' m <- modify_params(m, list(lambda = 2.5, alpha = 0.2))
+#' m <- modify_params(m, list(lambda = 2, alpha = 0.2))
 #' m <- modify_params(m, lambda = 1.25, alpha = 0.1)
 params <- function(x) {
   UseMethod("params")
