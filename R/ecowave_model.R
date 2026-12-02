@@ -112,7 +112,6 @@ validate_ecowave_model <- function(x) {
 #' Print method for class `ecowave_model`
 #'
 #' @param x An object of class `ecowave_model`.
-#' @param ... Other potential arguments.
 #'
 #' @export
 #' @noRd
@@ -130,4 +129,26 @@ print.ecowave_model <- function(x, ...) {
   cat("\n")
 
   invisible(x)
+}
+
+#' Replacement methods for class `ecowave_model`
+#'
+#' @param x An object of class `ecowave_model`.
+#'
+#' @export
+#' @noRd
+`$<-.ecowave_model` <- function(x, name, value) {
+  validate_ecowave_model(NextMethod())
+}
+
+#' @export
+#' @noRd
+`[<-.ecowave_model` <- function(x, i, value) {
+  validate_ecowave_model(NextMethod())
+}
+
+#' @export
+#' @noRd
+`[[<-.ecowave_model` <- function(x, i, value) {
+  validate_ecowave_model(NextMethod())
 }

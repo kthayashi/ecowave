@@ -109,7 +109,6 @@ validate_ecowave_kernel <- function(x) {
 #' Print method for class `ecowave_kernel`
 #'
 #' @param x An object of class `ecowave_kernel`.
-#' @param ... Other potential arguments.
 #'
 #' @export
 #' @noRd
@@ -126,4 +125,26 @@ print.ecowave_kernel <- function(x, ...) {
   cat("\n")
 
   invisible(x)
+}
+
+#' Replacement methods for class `ecowave_kernel`
+#'
+#' @param x An object of class `ecowave_kernel`.
+#'
+#' @export
+#' @noRd
+`$<-.ecowave_kernel` <- function(x, name, value) {
+  validate_ecowave_kernel(NextMethod())
+}
+
+#' @export
+#' @noRd
+`[<-.ecowave_kernel` <- function(x, i, value) {
+  validate_ecowave_kernel(NextMethod())
+}
+
+#' @export
+#' @noRd
+`[[<-.ecowave_kernel` <- function(x, i, value) {
+  validate_ecowave_kernel(NextMethod())
 }
