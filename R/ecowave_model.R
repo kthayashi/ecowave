@@ -138,17 +138,20 @@ print.ecowave_model <- function(x, ...) {
 #' @export
 #' @noRd
 `$<-.ecowave_model` <- function(x, name, value) {
-  validate_ecowave_model(NextMethod())
+  x <- NextMethod()
+  validate_ecowave_model(x)
 }
 
 #' @export
 #' @noRd
 `[<-.ecowave_model` <- function(x, i, value) {
-  validate_ecowave_model(NextMethod())
+  x <- NextMethod()
+  validate_ecowave_model(x)
 }
 
 #' @export
 #' @noRd
 `[[<-.ecowave_model` <- function(x, i, value) {
-  validate_ecowave_model(NextMethod())
+  x <- NextMethod()
+  validate_ecowave_model(x)
 }

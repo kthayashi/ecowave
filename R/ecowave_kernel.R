@@ -134,17 +134,20 @@ print.ecowave_kernel <- function(x, ...) {
 #' @export
 #' @noRd
 `$<-.ecowave_kernel` <- function(x, name, value) {
-  validate_ecowave_kernel(NextMethod())
+  x <- NextMethod()
+  validate_ecowave_kernel(x)
 }
 
 #' @export
 #' @noRd
 `[<-.ecowave_kernel` <- function(x, i, value) {
-  validate_ecowave_kernel(NextMethod())
+  x <- NextMethod()
+  validate_ecowave_kernel(x)
 }
 
 #' @export
 #' @noRd
 `[[<-.ecowave_kernel` <- function(x, i, value) {
-  validate_ecowave_kernel(NextMethod())
+  x <- NextMethod()
+  validate_ecowave_kernel(x)
 }
