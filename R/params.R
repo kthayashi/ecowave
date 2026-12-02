@@ -23,7 +23,9 @@
 #' params(m)[["alpha"]] <- 0.1
 #'
 #' # or equivalently
-#' beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+#' m <- modify_params(m, lambda = 2.5, alpha = 0.2)
+#' m <- modify_params(m, lambda = 1.25)
+#' m <- modify_params(m, alpha = 0.1)
 params <- function(x) {
   UseMethod("params")
 }

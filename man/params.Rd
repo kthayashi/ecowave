@@ -35,7 +35,9 @@ params(m)$lambda <- 1.25
 params(m)[["alpha"]] <- 0.1
 
 # or equivalently
-beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+m <- modify_params(m, lambda = 2.5, alpha = 0.2)
+m <- modify_params(m, lambda = 1.25)
+m <- modify_params(m, alpha = 0.1)
 }
 \seealso{
 \code{\link[=modify_params]{modify_params()}}, \code{\link[=ecowave_model]{ecowave_model()}}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}

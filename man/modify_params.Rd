@@ -2,7 +2,7 @@
 % Please edit documentation in R/modify_params.R
 \name{modify_params}
 \alias{modify_params}
-\title{Modify default parameters}
+\title{Modify parameters values of models and kernels}
 \usage{
 modify_params(x, ...)
 }
@@ -12,16 +12,16 @@ modify_params(x, ...)
 \item{...}{Name-value pairs of parameters to modify.}
 }
 \value{
-An object of class \code{ecowave_model} or \code{ecowave_kernel} for which
-default parameters have been modified. If no parameters are supplied in
-\code{...} or if \code{x} has no parameters, \code{x} is returned as supplied.
+An object of class \code{ecowave_model} or \code{ecowave_kernel} for which default
+parameters have been modified. If no parameters are supplied in \code{...}, \code{x} is
+returned as supplied.
 }
 \description{
-Modify default parameters
+Modify parameters values of models and kernels
 }
 \details{
-\code{modify_params()} is a generic function with methods defined for the
-following classes: \code{ecowave_model}, \code{ecowave_kernel}.
+\code{modify_params()} is a generic function with methods defined for classes
+\code{ecowave_model} and \code{ecowave_kernel}.
 }
 \examples{
 # Get default parameter values for a model
@@ -34,12 +34,10 @@ params(m)$lambda <- 1.25
 params(m)[["alpha"]] <- 0.1
 
 # or equivalently
-beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+m <- modify_params(m, lambda = 2.5, alpha = 0.2)
+m <- modify_params(m, lambda = 1.25)
+m <- modify_params(m, alpha = 0.1)
 }
 \seealso{
-\code{\link[=params]{params()}}
-
-Population growth models: \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}
-
-Dispersal kernels: \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
+\code{\link[=params]{params()}}, \code{\link[=ecowave_model]{ecowave_model()}}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
 }
