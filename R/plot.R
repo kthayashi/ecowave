@@ -14,10 +14,10 @@
 #'   [graphics::legend()].
 #' @param ... Other potential arguments.
 #'
-#' @seealso [simulate_IDE()]
+#' @seealso [sim_IDE()]
 #' @export
 #'
-#' @inherit simulate_IDE examples
+#' @inherit sim_IDE examples
 plot.ecowave_sim_IDE <- function(x,
                                  t = x$config$iterations,
                                  col = c("red", "blue"),

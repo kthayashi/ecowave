@@ -1,4 +1,4 @@
-#' Simulate an integrodifference equation
+#' Simulate an integrodifference equation (IDE)
 #'
 #' @param model An object of class `ecowave_model`.
 #' @param kernel An object of class `ecowave_kernel`.
@@ -48,7 +48,7 @@
 #'
 #' @examples
 #' # Single-species simulation with default parameters
-#' sim1 <- simulate_IDE(model = beverton_holt(1), kernel = normal())
+#' sim1 <- sim_IDE(model = beverton_holt(1), kernel = normal())
 #'
 #' # Inspect simulation output
 #' print(sim1)
@@ -61,7 +61,7 @@
 #'
 #'
 #' # Single-species simulation with custom parameters
-#' sim2 <- simulate_IDE(
+#' sim2 <- sim_IDE(
 #'   model = beverton_holt(1),
 #'   kernel = normal(),
 #'   params_model = list(lambda = 2, alpha = 0.2),
@@ -77,7 +77,7 @@
 #' nodes <- 2^9 + 1
 #' init1 <- rep(1, 5)
 #' init0 <- rep(0, (nodes - length(init1)) / 2)
-#' sim3 <- simulate_IDE(
+#' sim3 <- sim_IDE(
 #'   model = beverton_holt(1),
 #'   kernel = normal(),
 #'   params_model = list(lambda = 2, alpha = 0.2),
@@ -93,7 +93,7 @@
 #'
 #' # Two-species simulation with default parameters
 #' # Both species default to the same dispersal kernel
-#' sim4 <- simulate_IDE(model = beverton_holt(2), kernel = normal())
+#' sim4 <- sim_IDE(model = beverton_holt(2), kernel = normal())
 #' print(sim4)
 #' plot(sim4, t = c(40, 50, 60), legend = TRUE)
 #' wave_speed(sim4, from = 50, to = 60, sp = 1)
@@ -102,7 +102,7 @@
 #'
 #' # Two-species simulation with custom parameters
 #' # Dispersal kernel parameters can be specified for each species
-#' sim5 <- simulate_IDE(
+#' sim5 <- sim_IDE(
 #'   model = beverton_holt(2),
 #'   kernel = normal(),
 #'   params_model = list(
@@ -119,7 +119,7 @@
 #'
 #'
 #' # Alternatively, species can have different dispersal kernel functions
-#' sim6 <- simulate_IDE(
+#' sim6 <- sim_IDE(
 #'   model = beverton_holt(2),
 #'   kernel_sp1 = normal(),
 #'   kernel_sp2 = exponential(),
@@ -134,21 +134,21 @@
 #' plot(sim6, t = c(40, 50, 60), legend = TRUE)
 #' wave_speed(sim6, from = 50, to = 60, sp = 1)
 #' wave_speed(sim6, from = 50, to = 60, sp = 2)
-simulate_IDE <- function(model,
-                         kernel = NULL,
-                         params_model = NULL,
-                         params_kernel = NULL,
-                         diameter = 50,
-                         nodes = 2^10 + 1,
-                         init = rep(1, 5),
-                         iterations = 100,
-                         threshold = .Machine$double.eps^0.5,
-                         kernel_sp1 = kernel,
-                         kernel_sp2 = kernel_sp1,
-                         params_kernel_sp1 = params_kernel,
-                         params_kernel_sp2 = params_kernel_sp1,
-                         init_sp1 = init,
-                         init_sp2 = init_sp1) {
+sim_IDE <- function(model,
+                    kernel = NULL,
+                    params_model = NULL,
+                    params_kernel = NULL,
+                    diameter = 50,
+                    nodes = 2^10 + 1,
+                    init = rep(1, 5),
+                    iterations = 100,
+                    threshold = .Machine$double.eps^0.5,
+                    kernel_sp1 = kernel,
+                    kernel_sp2 = kernel_sp1,
+                    params_kernel_sp1 = params_kernel,
+                    params_kernel_sp2 = params_kernel_sp1,
+                    init_sp1 = init,
+                    init_sp2 = init_sp1) {
   ##### Setup #####
 
   checkmate::assert_class(model, classes = "ecowave_model")
@@ -287,7 +287,7 @@ simulate_IDE <- function(model,
 #'
 #' @param G An object returned by [growth()].
 #' @param K An object returned by [dispersal()].
-#' @inheritParams simulate_IDE
+#' @inheritParams sim_IDE
 #'
 #' @returns A vector of post-dispersal population densities.
 #' @noRd

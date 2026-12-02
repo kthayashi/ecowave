@@ -1,4 +1,4 @@
-#' Prepare output of `simulate_IDE()`
+#' Prepare output of `sim_IDE()`
 #'
 #' @param results A named list of simulation results.
 #' @param model A named list of population growth model details.
@@ -131,7 +131,7 @@ validate_ecowave_sim <- function(x) {
 #' @param x An object of class `ecowave_sim`.
 #' @param ... Potential arguments passed to [utils::str()] for results.
 #'
-#' @seealso [simulate_IDE()]
+#' @seealso [sim_IDE()]
 #' @export
 print.ecowave_sim <- function(x, ...) {
   cat("\n")

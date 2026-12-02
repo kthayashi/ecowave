@@ -42,10 +42,10 @@
 #' For `method = "analytical"`, a non-negative numeric vector of length 1
 #' corresponding to the analytical solution for the asymptotic wave speed.
 #'
-#' @seealso [simulate_IDE()]
+#' @seealso [sim_IDE()]
 #' @export
 #'
-#' @inherit simulate_IDE examples
+#' @inherit sim_IDE examples
 wave_speed <- function(x, ...) {
   UseMethod("wave_speed")
 }

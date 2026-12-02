@@ -42,7 +42,7 @@ Plot method for class \code{ecowave_sim_IDE}
 }
 \examples{
 # Single-species simulation with default parameters
-sim1 <- simulate_IDE(model = beverton_holt(1), kernel = normal())
+sim1 <- sim_IDE(model = beverton_holt(1), kernel = normal())
 
 # Inspect simulation output
 print(sim1)
@@ -55,7 +55,7 @@ wave_speed(sim1, from = 50, to = 60)
 
 
 # Single-species simulation with custom parameters
-sim2 <- simulate_IDE(
+sim2 <- sim_IDE(
   model = beverton_holt(1),
   kernel = normal(),
   params_model = list(lambda = 2, alpha = 0.2),
@@ -71,7 +71,7 @@ wave_speed(sim2, from = 50, to = 60)
 nodes <- 2^9 + 1
 init1 <- rep(1, 5)
 init0 <- rep(0, (nodes - length(init1)) / 2)
-sim3 <- simulate_IDE(
+sim3 <- sim_IDE(
   model = beverton_holt(1),
   kernel = normal(),
   params_model = list(lambda = 2, alpha = 0.2),
@@ -87,7 +87,7 @@ wave_speed(sim3, from = 30, to = 40)
 
 # Two-species simulation with default parameters
 # Both species default to the same dispersal kernel
-sim4 <- simulate_IDE(model = beverton_holt(2), kernel = normal())
+sim4 <- sim_IDE(model = beverton_holt(2), kernel = normal())
 print(sim4)
 plot(sim4, t = c(40, 50, 60), legend = TRUE)
 wave_speed(sim4, from = 50, to = 60, sp = 1)
@@ -96,7 +96,7 @@ wave_speed(sim4, from = 50, to = 60, sp = 2)
 
 # Two-species simulation with custom parameters
 # Dispersal kernel parameters can be specified for each species
-sim5 <- simulate_IDE(
+sim5 <- sim_IDE(
   model = beverton_holt(2),
   kernel = normal(),
   params_model = list(
@@ -113,7 +113,7 @@ wave_speed(sim5, from = 50, to = 60, sp = 2)
 
 
 # Alternatively, species can have different dispersal kernel functions
-sim6 <- simulate_IDE(
+sim6 <- sim_IDE(
   model = beverton_holt(2),
   kernel_sp1 = normal(),
   kernel_sp2 = exponential(),
@@ -130,5 +130,5 @@ wave_speed(sim6, from = 50, to = 60, sp = 1)
 wave_speed(sim6, from = 50, to = 60, sp = 2)
 }
 \seealso{
-\code{\link[=simulate_IDE]{simulate_IDE()}}
+\code{\link[=sim_IDE]{sim_IDE()}}
 }

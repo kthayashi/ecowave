@@ -15,5 +15,5 @@
 Print method for class \code{ecowave_sim}
 }
 \seealso{
-\code{\link[=simulate_IDE]{simulate_IDE()}}
+\code{\link[=sim_IDE]{sim_IDE()}}
 }
