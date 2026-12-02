@@ -20,10 +20,18 @@ An object of class \code{ecowave_kernel}.
 Create a dispersal kernel
 }
 \examples{
-# Uniform dispersal kernel
+# Uniform distribution
 uniform <- ecowave_kernel(
-  stats::dunif(x, min = min, max = max),
-  params = list(min = -1, max = 1)
+  alist(x = dunif(x, min = a, max = b)),
+  params = list(a = 0, b = 1),
+  name = "Uniform"
+)
+
+# Truncated normal distribution
+truncated_normal <- ecowave_kernel(
+  alist(x = ifelse(abs(x) < abs(a), dnorm(x, mean = 0, sd = sigma), 0)),
+  params = list(sigma = 1, a = 2),
+  name = "Truncated normal"
 )
 }
 \seealso{

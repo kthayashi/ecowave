@@ -1,58 +1,87 @@
 #' Dispersal kernels
 #'
 #' @details
-#' Kernels and their parameters are described in the order listed above:
+#' The following kernels are provided:
 #'
 #' @returns An object of class `ecowave_kernel`.
-#' @seealso [ecowave_kernel()]
 #' @name ecowave_kernels
+#'
+#' @seealso [ecowave_kernel()]
+#'
+#' @examples
+#' # Create kernels
+#' normal()
+#' exponential()
 NULL
 
 #' @rdname ecowave_kernels
 #'
 #' @details
-#' ## Normal distribution
+#' ## Normal (Gaussian) distribution
 #'
-#' * `sd`: Standard deviation.
+#' \eqn{K(x) = \frac{1}{\sqrt{2 \pi \sigma^2}} e^{-x^2 / 2 \sigma^2}}
 #'
+#' @importFrom stats dnorm
 #' @export
 normal <- function() {
   ecowave_kernel(
-    stats::dnorm(x, mean = 0, sd = sd),
-    params = list(sd = 1),
-    id = "normal"
+    alist(x = dnorm(x, mean = 0, sd = sigma)),
+    params = list(sigma = 1),
+    name = "Normal (Gaussian)"
   )
 }
+
+#' @rdname ecowave_kernels
+#' @export
+gaussian <- normal
 
 #' @rdname ecowave_kernels
 #'
 #' @details
 #' ## Exponential distribution
 #'
-#' * `rate`: Exponential rate.
+#' \eqn{
+#'   K(x) =
+#'   \begin{cases}
+#'     \lambda e^{-\lambda x} \quad (x \ge 0) \\
+#'     0 \quad (x < 0)
+#'   \end{cases}
+#' }
 #'
+#' @importFrom stats dexp
 #' @export
 exponential <- function() {
   ecowave_kernel(
-    stats::dexp(abs(x), rate = rate),
-    params = list(rate = 1),
-    id = "exponential"
+    alist(x = dexp(x, rate = lambda)),
+    params = list(lambda = 1),
+    name = "Exponential"
   )
 }
 
 #' @rdname ecowave_kernels
 #'
 #' @details
-#' ## Kronecker delta function
+#' ## Dirac delta function (see note)
 #'
-#' Returns 1 when `x` is 0; otherwise returns 0. Discrete analog of the
-#' Dirac delta function. Used to simulate no dispersal. Takes no parameters.
+#' \eqn{
+#'   K(x) =
+#'   \begin{cases}
+#'     0 \quad (x \neq 0) \\
+#'     \infty \quad (x = 0)
+#'   \end{cases}
+#' }
+#'
+#' @note
+#' The Dirac delta function is implemented as its discrete analog, the
+#' Kronecker delta function, such that the function returns 1 when `x` is 0 (as
+#' determined by comparing against a tolerance, `tol`) and otherwise returns 0.
+#' This function can be used to simulate no dispersal.
 #'
 #' @export
 delta <- function() {
   ecowave_kernel(
-    ifelse(x == 0, 1, 0),
-    params = list(),
-    id = "delta"
+    alist(x = ifelse(abs(x) < tol, 1, 0)),
+    params = list(tol = .Machine$double.eps^0.5),
+    name = "Delta"
   )
 }

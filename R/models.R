@@ -11,7 +11,7 @@
 #' @seealso [ecowave_model()]
 #'
 #' @examples
-#' # Get one- or two-species versions of a model
+#' # Create one- or two-species versions of a model
 #' beverton_holt(1)
 #' beverton_holt(2)
 NULL

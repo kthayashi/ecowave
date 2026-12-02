@@ -10,10 +10,18 @@
 #' @seealso [ecowave_kernels]
 #'
 #' @examples
-#' # Uniform dispersal kernel
+#' # Uniform distribution
 #' uniform <- ecowave_kernel(
-#'   stats::dunif(x, min = min, max = max),
-#'   params = list(min = -1, max = 1)
+#'   alist(x = dunif(x, min = a, max = b)),
+#'   params = list(a = 0, b = 1),
+#'   name = "Uniform"
+#' )
+#'
+#' # Truncated normal distribution
+#' truncated_normal <- ecowave_kernel(
+#'   alist(x = ifelse(abs(x) < abs(a), dnorm(x, mean = 0, sd = sigma), 0)),
+#'   params = list(sigma = 1, a = 2),
+#'   name = "Truncated normal"
 #' )
 ecowave_kernel <- function(expr, params = NULL, name = NULL) {
   params <- params %||% list()
@@ -71,6 +79,9 @@ validate_ecowave_kernel <- function(x) {
 
   # params must not include the random variable
   checkmate::assert_disjunct(names(params), names(expr))
+
+  # params must not include built-in constants
+  checkmate::assert_disjunct(names(params), "pi")
 
   # params must include only the non-random variables present in expr
   nr_vars <- vars[!(vars %in% names(expr))]

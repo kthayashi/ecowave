@@ -51,7 +51,7 @@ N_{2,t+1} = \lambda_2 N_{2,t} e^{-\alpha_{21} N_{1,t} - \alpha_{22} N_{2,t}}
 }
 }
 \examples{
-# Get one- or two-species versions of a model
+# Create one- or two-species versions of a model
 beverton_holt(1)
 beverton_holt(2)
 }
