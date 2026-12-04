@@ -1,50 +1,58 @@
 #' Simulate an integrodifference equation (IDE)
 #'
-#' @param model An object of class `ecowave_model`.
-#' @param kernel An object of class `ecowave_kernel`.
-#' @param params_model A named list of parameter values for `model`.
-#' @param params_kernel A named list of parameter values for `kernel`.
-#' @param diameter The length of the spatial domain.
-#' @param nodes The number of nodes that comprise the spatial domain.
-#' @param init A numeric vector of initial population densities.
-#' @param iterations The number of iterations for which to run the simulation.
-#' @param threshold The population density threshold below which becomes zero.
-#' @param kernel_sp1 An object of class `ecowave_kernel` for species 1.*
-#' @param kernel_sp2 An object of class `ecowave_kernel` for species 2.*
-#' @param params_kernel_sp1 A named list of parameter values for `kernel_sp1`.*
-#' @param params_kernel_sp2 A named list of parameter values for `kernel_sp2`.*
-#' @param init_sp1 A numeric vector of initial population densities for species 1.*
-#' @param init_sp2 A numeric vector of initial population densities for species 2.*
+#' @param model
+#' An object of class `ecowave_model`.
+#'
+#' @param kernel
+#' An object of class `ecowave_kernel` or a named list of `ecowave_kernel`
+#' objects.
+#'
+#' @param params_model
+#' An optional named list of parameter values for `model`.
+#'
+#' @param params_kernel
+#' An optional named list of parameter values for `kernel` or a named list of
+#' parameter value lists.
+#'
+#' @param diam
+#' The diameter of the spatial domain.
+#'
+#' @param nodes
+#' The number of nodes that comprise the spatial domain.
+#'
+#' @param init
+#' A named list of initial population densities.
+#'
+#' @param iter
+#' The number of simulation iterations to run.
 #'
 #' @details
-#' If parameters for models or kernels are not supplied, default parameters
-#' given by [params()] are used as explained for [growth()] and [dispersal()].
+#' When `model` is a system with two or more species, `kernel` and
+#' `params_kernel` can be specified for each species by supplying a named list
+#' of the corresponding components, where names must match the state variable
+#' names as defined in the LHS of the model expressions. If a single component
+#' is specified as-is (i.e., not as a named list of components), it will be
+#' captured in a list and recycled for all species.
 #'
-#' `nodes` should be \eqn{2^k + 1}, where \eqn{k} is a positive integer. All
-#' nodes are evenly spaced.
+#' The spatial domain is one-dimensional and symmetric around 0 with a diameter
+#' specified by `diam` (in arbitrary units), such that the domain is defined
+#' over the interval \[`-diam/2`, `diam/2`\]. The domain is comprised of evenly
+#' spaced nodes, the number of which is specified by `nodes`. `nodes` must be
+#' an odd number to ensure that the midpoint of the domain is 0. The domain is
+#' initialized by elements of `init`, where names must match the state variable
+#' names as defined in the LHS of the model expressions. Boundaries are assumed
+#' to be absorbing, such that individuals that disperse beyond the edges of the
+#' domain are lost from the system.
 #'
-#' `init` and `init_sp1` are used to populate the spatial domain from the
-#' *leftmost* node, with the species assigned zero density for the remaining
-#' nodes. `init_sp2` is used to populate the spatial domain from the *rightmost*
-#' node (i.e., the rightmost node is assigned `init_sp2[1]`), with the species
-#' assigned zero density for the remaining nodes.
-#'
-#' *For two-species models only.
-#'
-#' @returns An object of class `ecowave_sim_IDE`, which is a list that contains
-#'   results and metadata for the simulation. Simulation results are accessible
-#'   via `$results` and are provided as a named list of `(iterations + 1)`
-#'   \eqn{\times} `nodes` matrices of population densities (`N` for
-#'   single-species models; `N1` and `N2` for two-species models).
+#' @returns An object of class `ecowave_sim_IDE`.
+#' @export
 #'
 #' @seealso
-#' Population growth models: [ecowave_models], [ecowave_model()]
+#' Population growth models: [ecowave_model()], [ecowave_models]
 #'
-#' Dispersal kernels: [ecowave_kernels], [ecowave_kernel()]
+#' Dispersal kernels: [ecowave_kernel()], [ecowave_kernels]
 #'
-#' Methods: [plot.ecowave_sim_IDE()], [wave_speed.ecowave_sim_IDE()]
-#'
-#' @export
+#' Class: [ecowave_sim_IDE]
 #'
 #' @examples
 #' # Single-species simulation with default parameters
@@ -135,175 +143,182 @@
 #' wave_speed(sim6, from = 50, to = 60, sp = 1)
 #' wave_speed(sim6, from = 50, to = 60, sp = 2)
 sim_IDE <- function(model,
-                    kernel = NULL,
+                    kernel,
                     params_model = NULL,
                     params_kernel = NULL,
-                    diameter = 50,
-                    nodes = 2^10 + 1,
-                    init = rep(1, 5),
-                    iterations = 100,
-                    threshold = .Machine$double.eps^0.5,
-                    kernel_sp1 = kernel,
-                    kernel_sp2 = kernel_sp1,
-                    params_kernel_sp1 = params_kernel,
-                    params_kernel_sp2 = params_kernel_sp1,
-                    init_sp1 = init,
-                    init_sp2 = init_sp1) {
-  ##### Setup #####
-
+                    diam,
+                    nodes,
+                    init,
+                    iter = 100) {
+  # model must be an object of class ecowave_model
   checkmate::assert_class(model, classes = "ecowave_model")
-  checkmate::assert_numeric(diameter, lower = 0, len = 1)
-  checkmate::assert_integerish(nodes, lower = 1, len = 1)
-  checkmate::assert_integerish(iterations, lower = 1, len = 1)
-  checkmate::assert_numeric(threshold, lower = 0, len = 1)
 
-  # Prepare spatial domain
-  radius <- diameter / 2
-  interval <- diameter / (nodes - 1) # distance between nodes
-  x <- seq(-radius, radius, length.out = nodes) # spatial grid
-  d <- seq(-diameter, diameter, length.out = 2 * nodes - 1) # dispersal distances
+  # Extract info about state variables
+  states <- names(model$exprs)
+  names(states) <- states
+  n_states <- length(states)
 
-  # Check the number of species to be simulated
-  n_sp <- attr(model, "n_sp")
+  # kernel must be an object of class ecowave_kernel or list
+  checkmate::assert_class(kernel, classes = c("ecowave_kernel", "list"))
 
-  ##### Single-species simulation #####
-
-  if (n_sp == 1) {
-    checkmate::assert_class(kernel, classes = "ecowave_kernel")
-    checkmate::assert_numeric(init, lower = 0, min.len = 1, max.len = nodes)
-
-    # Compute dispersal kernel
-    K <- dispersal(d, kernel = kernel, params = params_kernel)
-
-    # Initialize population matrix
-    sim <- matrix(NA, nrow = iterations + 1, ncol = nodes)
-    sim[1, ] <- 0
-    sim[1, 1:length(init)] <- init
-
-    # Loop through iterations to simulate the IDE
-    for (i in 1:iterations) {
-      # Get initial population density
-      N <- sim[i, ]
-
-      # Simulate population growth
-      G <- growth(N, model = model, params = params_model)
-
-      # Simulate dispersal
-      GK <- convolve_IDE(G, K, nodes = nodes, threshold = threshold)
-
-      # Record population density after applying growth and dispersal
-      sim[i + 1, ] <- GK
-    }
-
-    # Prepare simulation results
-    results <- list(N = sim)
+  # Capture ecowave_kernel in a list
+  if (is.ecowave_kernel(kernel)) {
+    kernel <- lapply(states, \(x) kernel)
   }
 
-  ##### Two-species simulation #####
+  # kernel must be a named list of ecowave_kernel objects
+  # kernel must also have the same length as states
+  checkmate::assert_list(
+    kernel,
+    types = "ecowave_kernel",
+    len = n_states,
+    names = "strict"
+  )
 
-  if (n_sp == 2) {
-    checkmate::assert_class(kernel_sp1, classes = "ecowave_kernel")
-    checkmate::assert_class(kernel_sp2, classes = "ecowave_kernel")
-    checkmate::assert_numeric(init_sp1, lower = 0, min.len = 1, max.len = nodes)
-    checkmate::assert_numeric(init_sp2, lower = 0, min.len = 1, max.len = nodes)
+  # Names of kernel must match states
+  checkmate::assert_permutation(names(kernel), states, na.ok = FALSE)
 
-    # Compute dispersal kernels
-    K1 <- dispersal(d, kernel = kernel_sp1, params = params_kernel_sp1)
-    K2 <- dispersal(d, kernel = kernel_sp2, params = params_kernel_sp2)
-    K <- list(K1 = K1, K2 = K2)
+  # params_model must be a named list
+  params_model <- params_model %||% list()
+  checkmate::assert_list(params_model, names = "strict")
 
-    # Initialize population matrix for species 1
-    sim1 <- matrix(NA, nrow = iterations + 1, ncol = nodes)
-    sim1[1, ] <- 0
-    sim1[1, 1:length(init_sp1)] <- init_sp1
+  # Modify model parameters as specified in params_model
+  model <- modify_params(model, val = params_model)
 
-    # Initialize population matrix for species 1
-    sim2 <- matrix(NA, nrow = iterations + 1, ncol = nodes)
-    sim2[1, ] <- 0
-    sim2[1, (nodes - length(init_sp2) + 1):nodes] <- rev(init_sp2)
+  # params_kernel must be a named list
+  params_kernel <- params_kernel %||% list()
+  checkmate::assert_list(params_kernel, names = "strict")
 
-    # Loop through iterations to simulate the IDE
-    for (i in 1:iterations) {
-      # Get initial population density
-      N <- list(N1 = sim1[i, ], N2 = sim2[i, ])
-
-      # Simulate population growth
-      G <- growth(N, model = model, params = params_model)
-
-      # Simulate dispersal
-      GK1 <- convolve_IDE(G[[1]], K[[1]], nodes = nodes, threshold = threshold)
-      GK2 <- convolve_IDE(G[[2]], K[[2]], nodes = nodes, threshold = threshold)
-
-      # Record population density after applying growth and dispersal
-      sim1[i + 1, ] <- GK1
-      sim2[i + 1, ] <- GK2
-    }
-
-    # Prepare simulation results
-    results <- list(N1 = sim1, N2 = sim2)
+  # Capture params_kernel in a list
+  kernel_vars <- unique(unlist(lapply(kernel, \(x) all.vars(x$expr[[1]]))))
+  if (all(names(params_kernel) %in% kernel_vars)) {
+    params_kernel <- lapply(states, \(x) params_kernel)
   }
 
-  ##### Prepare output #####
-
-  out <- list()
-
-  out$results <- results
-
-  out$model <- mlist(model, params_model)
-
-  out$kernel <- klist(kernel, params_kernel)
-  out$kernel_sp1 <- klist(kernel_sp1, params_kernel_sp1)
-  out$kernel_sp2 <- klist(kernel_sp2, params_kernel_sp2)
-
-  out$domain <- list(
-    diameter = diameter,
-    radius = radius,
-    nodes = nodes,
-    interval = interval,
-    x = x,
-    d = d
+  # params_kernel must be a named list of lists
+  # params_kernel must also have the same length as states
+  checkmate::assert_list(
+    params_kernel,
+    types = "list",
+    len = n_states,
+    names = "strict"
   )
 
-  out$config <- list(
-    init = init,
-    init_sp1 = init_sp1,
-    init_sp2 = init_sp2,
-    iterations = iterations,
-    threshold = threshold
+  # Names of params_kernel must match states
+  checkmate::assert_permutation(names(params_kernel), states, na.ok = FALSE)
+
+  # Modify kernel parameters as specified in params_kernel
+  kernel <- lapply(
+    states,
+    \(x) modify_params(kernel[[x]], val = params_kernel[[x]])
   )
 
+  # diam must be a positive number
+  checkmate::assert_number(diam, lower = .Machine$double.eps^0.5)
+
+  # nodes must be a positive integer
+  checkmate::assert_integerish(nodes, lower = 1, any.missing = FALSE, len = 1)
+
+  # nodes must be an odd number (i.e., indivisible by two)
+  checkmate::assert_true(nodes %% 2 > 0)
+
+  # init must be a named list of numeric elements
+  # init must also have the same length as states
+  checkmate::assert_list(
+    init,
+    types = "numeric",
+    len = n_states,
+    names = "strict"
+  )
+
+  # Names of init must match states
+  checkmate::assert_permutation(names(init), states, na.ok = FALSE)
+
+  # All elements of init must have the same length as the number of nodes
+  checkmate::assert_true({
+    len_init <- sapply(init, length)
+    all(len_init == nodes)
+  })
+
+  # iter must be a positive integer
+  checkmate::assert_integerish(iter, lower = 1, any.missing = FALSE, len = 1)
+
+  # Prepare potential dispersal distances (including beyond the domain)
+  d <- seq(-diam, diam, length.out = 2 * nodes - 1)
+
+  # Compute dispersal probabilities
+  K <- lapply(states, \(x) dispersal(d, kernel = kernel[[x]]))
+
+  # Initialize population matrices
+  y <- lapply(states, \(x) {
+    mat <- matrix(NA, nrow = iter + 1, ncol = nodes)
+    mat[1, ] <- init[[x]]
+    mat
+  })
+
+  # Loop through iterations to simulate the IDE
+  for (i in 1:iter) {
+    # Retrieve population densities
+    N <- lapply(states, \(x) y[[x]][i, ])
+
+    # Compute population growth
+    G <- growth(N, model = model)
+
+    # Apply dispersal
+    GK <- lapply(states, \(x) convolve_IDE(G[[x]], K[[x]]))
+
+    # Update population densities
+    for (j in states) {
+      y[[j]][i + 1, ] <- GK[[j]]
+    }
+  }
+
+  # Prepare spatial grid
+  x <- seq(-diam / 2, diam / 2, length.out = nodes)
+
+  # Construct output
   ecowave_sim_IDE(
-    results = out$results,
-    model = out$model,
-    kernel = out$kernel,
-    kernel_sp1 = out$kernel_sp1,
-    kernel_sp2 = out$kernel_sp2,
-    domain = out$domain,
-    config = out$config
+    x = x,
+    y = y,
+    model = model,
+    kernel = kernel,
+    args = list(
+      diam = diam,
+      nodes = nodes,
+      init = init,
+      iter = iter
+    )
   )
 }
 
-#' Compute a convolution to simulate an IDE
+#' Compute a convolution of the growth function and dispersal kernel
 #'
-#' @param G An object returned by [growth()].
-#' @param K An object returned by [dispersal()].
-#' @inheritParams sim_IDE
+#' @param G A numeric vector of population densities.
+#' @param K A numeric vector of dispersal probabilities.
 #'
-#' @returns A vector of post-dispersal population densities.
+#' @returns A numeric vector of population densities after applying dispersal.
 #' @noRd
-convolve_IDE <- function(G, K, nodes, threshold) {
-  # Simulate dispersal by computing the convolution of the population vector
-  # (G) and dispersal kernel (K). Applying rev() to K should not be strictly
+convolve_IDE <- function(G, K) {
+  # G must be a non-empty numeric vector
+  checkmate::assert_numeric(G, min.len = 1)
+
+  # K must be a numeric vector compatible with an open convolution (i.e., it
+  # must represent all possible displacements between pairs of nodes)
+  nodes <- length(G)
+  checkmate::assert_numeric(K, len = 2 * nodes - 1)
+
+  # Simulate dispersal by computing the convolution of population densities (G)
+  # and dispersal probabilities (K). Applying rev() to K should not be strictly
   # necessary for our use case as long as the dispersal kernel is symmetric.
   conv <- stats::convolve(G, rev(K), type = "open")
 
   # Extract the middle sub-vector of the convolution corresponding to the
-  # population vector after accounting for dispersal. Population overflow
-  # beyond the focal domain is absorbed.
+  # population vector in the focal domain after applying dispersal. Population
+  # overflow beyond the domain is absorbed.
   GK <- conv[nodes:(2 * nodes - 1)]
 
-  # Apply lower threshold on population density
-  GK[GK < threshold] <- 0
+  # Handle floating negative numbers as 0s
+  GK <- pmax(GK, 0)
 
   GK
 }

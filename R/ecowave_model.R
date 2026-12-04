@@ -66,7 +66,7 @@ new_ecowave_model <- function(exprs = list(),
 #' @returns `x`, if valid.
 #' @noRd
 validate_ecowave_model <- function(x) {
-  # exprs must be a non-empty list of calls/names with unique names
+  # exprs must be a non-empty named list of calls/names
   exprs <- x$exprs
   checkmate::assert_list(
     exprs,
@@ -76,10 +76,10 @@ validate_ecowave_model <- function(x) {
   )
 
   # All state variables (LHS) must be present in the RHS of exprs
-  vars <- unlist(lapply(exprs, all.vars))
+  vars <- unique(unlist(lapply(exprs, all.vars)))
   checkmate::assert_subset(names(exprs), vars)
 
-  # params must be a list of numeric elements with unique names
+  # params must be a named list of numeric elements
   params <- x$params
   checkmate::assert_list(params, types = "numeric", names = "strict")
 
@@ -112,6 +112,7 @@ validate_ecowave_model <- function(x) {
 #' Print method for class `ecowave_model`
 #'
 #' @param x An object of class `ecowave_model`.
+#' @param ... Other potential arguments.
 #'
 #' @export
 #' @noRd
@@ -154,4 +155,18 @@ print.ecowave_model <- function(x, ...) {
 `[[<-.ecowave_model` <- function(x, i, value) {
   x <- NextMethod()
   validate_ecowave_model(x)
+}
+
+#' Is an object an `ecowave_model`?
+#'
+#' @param x An \R object.
+#'
+#' @returns `TRUE` or `FALSE`.
+#' @export
+#'
+#' @examples
+#' is.ecowave_model(beverton_holt(1))
+#' is.ecowave_model(normal())
+is.ecowave_model <- function(x) {
+  inherits(x, "ecowave_model")
 }

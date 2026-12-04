@@ -49,8 +49,8 @@ growth <- function(x, model, params = NULL) {
     names = "strict"
   )
 
-  # names of x must match those of exprs
-  checkmate::assert_permutation(names(x), names(model$exprs))
+  # Names of x must match those of exprs
+  checkmate::assert_permutation(names(x), names(model$exprs), na.ok = FALSE)
 
   # All elements of x must have one or the same number of elements
   # All elements of x must also not be empty

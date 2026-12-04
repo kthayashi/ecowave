@@ -73,7 +73,7 @@ validate_ecowave_kernel <- function(x) {
   vars <- all.vars(expr[[1]])
   checkmate::assert_subset(names(expr), vars)
 
-  # params must be a list of numeric elements with unique names
+  # params must be a named list of numeric elements
   params <- x$params
   checkmate::assert_list(params, types = "numeric", names = "strict")
 
@@ -109,6 +109,7 @@ validate_ecowave_kernel <- function(x) {
 #' Print method for class `ecowave_kernel`
 #'
 #' @param x An object of class `ecowave_kernel`.
+#' @param ... Other potential arguments.
 #'
 #' @export
 #' @noRd
@@ -150,4 +151,18 @@ print.ecowave_kernel <- function(x, ...) {
 `[[<-.ecowave_kernel` <- function(x, i, value) {
   x <- NextMethod()
   validate_ecowave_kernel(x)
+}
+
+#' Is an object an `ecowave_kernel`?
+#'
+#' @param x An \R object.
+#'
+#' @returns `TRUE` or `FALSE`.
+#' @export
+#'
+#' @examples
+#' is.ecowave_kernel(beverton_holt(1))
+#' is.ecowave_kernel(normal())
+is.ecowave_kernel <- function(x) {
+  inherits(x, "ecowave_kernel")
 }

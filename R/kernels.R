@@ -27,13 +27,17 @@ normal <- function() {
   ecowave_kernel(
     alist(x = dnorm(x, mean = 0, sd = sigma)),
     params = list(sigma = 1),
-    name = "Normal (Gaussian)"
+    name = "Normal"
   )
 }
 
 #' @rdname ecowave_kernels
 #' @export
-gaussian <- normal
+gaussian <- function() {
+  x <- normal()
+  x$name <- "Gaussian"
+  x
+}
 
 #' @rdname ecowave_kernels
 #'
