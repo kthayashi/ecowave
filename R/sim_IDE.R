@@ -185,17 +185,17 @@ sim_IDE <- function(model,
     params_kernel <- lapply(states, \(x) params_kernel)
   }
 
-  # params_kernel must be a named list of lists
-  # params_kernel must also have the same length as states
+  # params_kernel must now be a named list of lists
+  # params_kernel must also have no more than the same length as states
   checkmate::assert_list(
     params_kernel,
     types = "list",
-    len = n_states,
+    max.len = n_states,
     names = "strict"
   )
 
-  # Names of params_kernel must match states
-  checkmate::assert_permutation(names(params_kernel), states, na.ok = FALSE)
+  # Names of params_kernel must be a subset of states
+  checkmate::assert_subset(names(params_kernel), states)
 
   # Modify kernel parameters as specified in params_kernel
   kernel <- lapply(
