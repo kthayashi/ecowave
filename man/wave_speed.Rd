@@ -74,93 +74,86 @@ calculated in the presence of the other species.
 *For \code{method = "numerical"} only.
 }
 \examples{
-# Single-species simulation with default parameters
-sim1 <- sim_IDE(model = beverton_holt(1), kernel = normal())
+# Spatial domain
+diam <- 50
+nodes <- 2^10 + 1
 
-# Inspect simulation output
+# 1. One species with default parameters
+sim1 <- sim_IDE(
+  model = beverton_holt(1),
+  kernel = normal(),
+  diam = diam,
+  nodes = nodes,
+  init = list(N = c(1, rep(0, nodes - 1)))
+)
 print(sim1)
 
-# Plot simulation results at select times
-plot(sim1, t = c(40, 50, 60), legend = TRUE)
-
-# Compute numerical estimates of wave speed
-wave_speed(sim1, from = 50, to = 60)
-
-
-# Single-species simulation with custom parameters
+# 2. One species with custom parameters
 sim2 <- sim_IDE(
   model = beverton_holt(1),
   kernel = normal(),
   params_model = list(lambda = 2, alpha = 0.2),
-  params_kernel = list(sd = 0.3)
+  params_kernel = list(sigma = 0.3),
+  diam = diam,
+  nodes = nodes,
+  init = list(N = c(1, rep(0, nodes - 1)))
 )
 print(sim2)
-plot(sim2, t = c(40, 50, 60), legend = TRUE)
-wave_speed(sim2, from = 50, to = 60)
 
-
-# Customize the spatial domain and initial conditions
-# Here, initialize the population around the center of the spatial domain
-nodes <- 2^9 + 1
-init1 <- rep(1, 5)
-init0 <- rep(0, (nodes - length(init1)) / 2)
+# 3. Two species with default parameters
 sim3 <- sim_IDE(
-  model = beverton_holt(1),
+  model = beverton_holt(2),
   kernel = normal(),
-  params_model = list(lambda = 2, alpha = 0.2),
-  params_kernel = list(sd = 0.3),
-  diameter = 40,
+  diam = diam,
   nodes = nodes,
-  init = c(init0, init1, init0)
+  init = list(
+    N1 = c(1, rep(0, nodes - 1)),
+    N2 = c(rep(0, nodes - 1), 1)
+  )
 )
 print(sim3)
-plot(sim3, t = c(20, 30, 40), legend = TRUE)
-wave_speed(sim3, from = 30, to = 40)
 
-
-# Two-species simulation with default parameters
-# Both species default to the same dispersal kernel
-sim4 <- sim_IDE(model = beverton_holt(2), kernel = normal())
-print(sim4)
-plot(sim4, t = c(40, 50, 60), legend = TRUE)
-wave_speed(sim4, from = 50, to = 60, sp = 1)
-wave_speed(sim4, from = 50, to = 60, sp = 2)
-
-
-# Two-species simulation with custom parameters
-# Dispersal kernel parameters can be specified for each species
-sim5 <- sim_IDE(
+# 4. Two species with custom parameters
+sim4 <- sim_IDE(
   model = beverton_holt(2),
   kernel = normal(),
   params_model = list(
     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-    lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+    lambda2 = 0.5, alpha21 = 0.1, alpha22 = 0.4
   ),
-  params_kernel_sp1 = list(sd = 0.3),
-  params_kernel_sp2 = list(sd = 0.6)
+  params_kernel = list(
+    N1 = list(sigma = 0.3),
+    N2 = list(sigma = 0.6)
+  ),
+  diam = diam,
+  nodes = nodes,
+  init = list(
+    N1 = c(1, rep(0, nodes - 1)),
+    N2 = c(rep(0, nodes - 1), 1)
+  )
 )
-print(sim5)
-plot(sim5, t = c(40, 50, 60), legend = TRUE)
-wave_speed(sim5, from = 50, to = 60, sp = 1)
-wave_speed(sim5, from = 50, to = 60, sp = 2)
+print(sim4)
 
-
-# Alternatively, species can have different dispersal kernel functions
-sim6 <- sim_IDE(
+# 5. Two species with different kernels
+sim5 <- sim_IDE(
   model = beverton_holt(2),
-  kernel_sp1 = normal(),
-  kernel_sp2 = exponential(),
+  kernel = list(N1 = normal(), N2 = exponential()),
   params_model = list(
     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-    lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+    lambda2 = 0.5, alpha21 = 0.1, alpha22 = 0.4
   ),
-  params_kernel_sp1 = list(sd = 0.3),
-  params_kernel_sp2 = list(rate = 3)
+  params_kernel = list(
+    N1 = list(sigma = 0.3),
+    N2 = list(lambda = 2)
+  ),
+  diam = diam,
+  nodes = nodes,
+  init = list(
+    N1 = c(1, rep(0, nodes - 1)),
+    N2 = c(rep(0, nodes - 1), 1)
+  )
 )
-print(sim6)
-plot(sim6, t = c(40, 50, 60), legend = TRUE)
-wave_speed(sim6, from = 50, to = 60, sp = 1)
-wave_speed(sim6, from = 50, to = 60, sp = 2)
+print(sim5)
 }
 \seealso{
 \code{\link[=sim_IDE]{sim_IDE()}}
