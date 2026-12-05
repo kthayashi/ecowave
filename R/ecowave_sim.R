@@ -119,6 +119,7 @@ validate_ecowave_sim <- function(x) {
 #' @export
 print.ecowave_sim <- function(x, ...) {
   n <- 12
+  w <- 80
 
   cat("\n")
 
@@ -139,17 +140,14 @@ print.ecowave_sim <- function(x, ...) {
     }
   }
 
-  cat(prespace("Model:", n), " ", mn, "\n", sep = "")
+  ms <- paste(prespace("Model:", n), mn)
+  ms <- strtrunc(ms, w)
+  cat(ms, "\n", sep = "")
 
   if (is.ecowave_sim_IDE(x)) {
     kn <- sapply(x$kernel, \(x) c(x$name, "<unnamed>")[1])
     ks <- paste(prespace("Kernel:", n), paste0(kn, collapse = ", "))
-
-    if (nchar(ks) > 80) {
-      ks <- strtrim(ks, 76)
-      ks <- paste(ks, " ...", sep = "")
-    }
-
+    ks <- strtrunc(ks, w)
     cat(ks, "\n", sep = "")
   }
 
