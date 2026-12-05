@@ -12,7 +12,8 @@ sim_IDE(
   diam,
   nodes,
   init,
-  iter = 100
+  iter = 100,
+  tol = .Machine$double.eps^0.5
 )
 }
 \arguments{
@@ -33,6 +34,8 @@ parameter value lists.}
 \item{init}{A named list of initial population densities.}
 
 \item{iter}{The number of simulation iterations to run.}
+
+\item{tol}{The tolerance threshold below which population densities are set to 0.}
 }
 \value{
 An object of class \code{ecowave_sim_IDE}.

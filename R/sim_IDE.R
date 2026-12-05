@@ -26,6 +26,9 @@
 #' @param iter
 #' The number of simulation iterations to run.
 #'
+#' @param tol
+#' The tolerance threshold below which population densities are set to 0.
+#'
 #' @details
 #' When `model` is a system with two or more species, `kernel` and
 #' `params_kernel` can be specified for each species by supplying a named list
@@ -142,7 +145,8 @@ sim_IDE <- function(model,
                     diam,
                     nodes,
                     init,
-                    iter = 100) {
+                    iter = 100,
+                    tol = .Machine$double.eps^0.5) {
   # model must be an object of class ecowave_model
   checkmate::assert_class(model, classes = "ecowave_model")
 
@@ -204,7 +208,8 @@ sim_IDE <- function(model,
   )
 
   # diam must be a positive number
-  checkmate::assert_number(diam, lower = .Machine$double.eps^0.5)
+  checkmate::assert_number(diam, lower = 0)
+  checkmate::assert_true(diam > 0)
 
   # nodes must be a positive integer
   checkmate::assert_integerish(nodes, lower = 1, any.missing = FALSE, len = 1)
@@ -233,6 +238,10 @@ sim_IDE <- function(model,
   # iter must be a positive integer
   checkmate::assert_integerish(iter, lower = 1, any.missing = FALSE, len = 1)
 
+  # tol must be a positive number
+  checkmate::assert_number(tol, lower = 0)
+  checkmate::assert_true(tol > 0)
+
   # Prepare potential dispersal distances (including beyond the domain)
   d <- seq(-diam, diam, length.out = 2 * nodes - 1)
 
@@ -255,7 +264,7 @@ sim_IDE <- function(model,
     G <- growth(N, model = model)
 
     # Apply dispersal
-    GK <- lapply(states, \(x) convolve_IDE(G[[x]], K[[x]]))
+    GK <- lapply(states, \(x) convolve_IDE(G[[x]], K[[x]], tol = tol))
 
     # Update population densities
     for (j in states) {
@@ -276,7 +285,8 @@ sim_IDE <- function(model,
       diam = diam,
       nodes = nodes,
       init = init,
-      iter = iter
+      iter = iter,
+      tol = tol
     )
   )
 }
@@ -285,10 +295,11 @@ sim_IDE <- function(model,
 #'
 #' @param G A numeric vector of population densities.
 #' @param K A numeric vector of dispersal probabilities.
+#' @inheritParams sim_IDE
 #'
 #' @returns A numeric vector of population densities after applying dispersal.
 #' @noRd
-convolve_IDE <- function(G, K) {
+convolve_IDE <- function(G, K, tol) {
   # G must be a non-empty numeric vector
   checkmate::assert_numeric(G, min.len = 1)
 
@@ -296,6 +307,10 @@ convolve_IDE <- function(G, K) {
   # must represent all possible displacements between pairs of nodes)
   nodes <- length(G)
   checkmate::assert_numeric(K, len = 2 * nodes - 1)
+
+  # tol must be a positive number
+  checkmate::assert_number(tol, lower = 0)
+  checkmate::assert_true(tol > 0)
 
   # Simulate dispersal by computing the convolution of population densities (G)
   # and dispersal probabilities (K). Applying rev() to K should not be strictly
@@ -307,8 +322,8 @@ convolve_IDE <- function(G, K) {
   # overflow beyond the domain is absorbed.
   GK <- conv[nodes:(2 * nodes - 1)]
 
-  # Handle floating negative numbers as 0s
-  GK <- pmax(GK, 0)
+  # Apply tolerance threshold to population densities
+  GK[GK < tol] <- 0
 
   GK
 }
