@@ -17,8 +17,12 @@
 #'
 #' * __args__: A named list of other arguments passed to the simulation function.
 #'
+#' Class `ecowave_sim_IDE` is a subclass that inherits from `ecowave_sim`.
+#'
 #' @name ecowave_sim
 #' @aliases ecowave_sim_IDE
+#'
+#' @seealso [plot.ecowave_sim()]
 NULL
 
 #' Construct an object of class `ecowave_sim_IDE`

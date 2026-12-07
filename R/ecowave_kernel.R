@@ -160,6 +160,8 @@ print.ecowave_kernel <- function(x, ...) {
 #' @returns `TRUE` or `FALSE`.
 #' @export
 #'
+#' @seealso [ecowave_kernel()], [ecowave_kernels]
+#'
 #' @examples
 #' is.ecowave_kernel(beverton_holt(1))
 #' is.ecowave_kernel(normal())

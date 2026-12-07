@@ -14,7 +14,7 @@
 #'   [graphics::legend()].
 #' @param ... Other potential arguments.
 #'
-#' @seealso [sim_IDE()]
+#' @seealso [ecowave_sim]
 #' @export
 #'
 #' @inherit sim_IDE examples

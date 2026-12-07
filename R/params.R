@@ -10,7 +10,12 @@
 #' @returns A named list of parameter values.
 #' @export
 #'
-#' @seealso [modify_params()], [ecowave_model()], [ecowave_kernel()]
+#' @seealso
+#' [modify_params()]
+#'
+#' [ecowave_model()], [ecowave_models]
+#'
+#' [ecowave_kernel()], [ecowave_kernels]
 #'
 #' @examples
 #' # Get default parameter values for a model

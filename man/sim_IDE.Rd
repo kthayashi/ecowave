@@ -148,5 +148,5 @@ Population growth models: \code{\link[=ecowave_model]{ecowave_model()}}, \link{e
 
 Dispersal kernels: \code{\link[=ecowave_kernel]{ecowave_kernel()}}, \link{ecowave_kernels}
 
-Class: \link{ecowave_sim_IDE}
+Class \link{ecowave_sim_IDE}
 }

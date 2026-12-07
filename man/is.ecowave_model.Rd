@@ -19,3 +19,6 @@ Is an object an \code{ecowave_model}?
 is.ecowave_model(beverton_holt(1))
 is.ecowave_model(normal())
 }
+\seealso{
+\code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_models}
+}

@@ -38,4 +38,9 @@ modifications specified by \code{params_model}.
 modifications specified by \code{params_kernel}.
 \item \strong{args}: A named list of other arguments passed to the simulation function.
 }
+
+Class \code{ecowave_sim_IDE} is a subclass that inherits from \code{ecowave_sim}.
+}
+\seealso{
+\code{\link[=plot.ecowave_sim]{plot.ecowave_sim()}}
 }

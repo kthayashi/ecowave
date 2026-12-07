@@ -55,7 +55,7 @@
 #'
 #' Dispersal kernels: [ecowave_kernel()], [ecowave_kernels]
 #'
-#' Class: [ecowave_sim_IDE]
+#' Class [ecowave_sim_IDE]
 #'
 #' @examples
 #' # Spatial domain

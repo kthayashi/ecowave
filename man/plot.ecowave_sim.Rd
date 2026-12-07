@@ -124,5 +124,5 @@ sim5 <- sim_IDE(
 print(sim5)
 }
 \seealso{
-\code{\link[=sim_IDE]{sim_IDE()}}
+\link{ecowave_sim}
 }

@@ -19,3 +19,6 @@ Is an object an \code{ecowave_kernel}?
 is.ecowave_kernel(beverton_holt(1))
 is.ecowave_kernel(normal())
 }
+\seealso{
+\code{\link[=ecowave_kernel]{ecowave_kernel()}}, \link{ecowave_kernels}
+}

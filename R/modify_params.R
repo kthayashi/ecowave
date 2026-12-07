@@ -15,7 +15,12 @@
 #'
 #' @export
 #'
-#' @seealso [params()], [ecowave_model()], [ecowave_kernel()]
+#' @seealso
+#' [params()]
+#'
+#' [ecowave_model()], [ecowave_models]
+#'
+#' [ecowave_kernel()], [ecowave_kernels]
 #'
 #' @inherit params examples
 modify_params <- function(x, val = NULL, ...) {

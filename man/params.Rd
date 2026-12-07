@@ -39,5 +39,9 @@ m <- modify_params(m, list(lambda = 2, alpha = 0.2))
 m <- modify_params(m, lambda = 1.25, alpha = 0.1)
 }
 \seealso{
-\code{\link[=modify_params]{modify_params()}}, \code{\link[=ecowave_model]{ecowave_model()}}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
+\code{\link[=modify_params]{modify_params()}}
+
+\code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_models}
+
+\code{\link[=ecowave_kernel]{ecowave_kernel()}}, \link{ecowave_kernels}
 }

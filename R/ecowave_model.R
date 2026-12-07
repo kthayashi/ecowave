@@ -164,6 +164,8 @@ print.ecowave_model <- function(x, ...) {
 #' @returns `TRUE` or `FALSE`.
 #' @export
 #'
+#' @seealso [ecowave_model()], [ecowave_models]
+#'
 #' @examples
 #' is.ecowave_model(beverton_holt(1))
 #' is.ecowave_model(normal())
