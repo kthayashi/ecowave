@@ -73,6 +73,10 @@ validate_ecowave_kernel <- function(x) {
   vars <- all.vars(expr[[1]])
   checkmate::assert_subset(names(expr), vars)
 
+  # Non-random variables in expr must not include reserved variables
+  nr_vars <- vars[!(vars %in% names(expr))]
+  checkmate::assert_disjunct(nr_vars, reserved_vars())
+
   # params must be a named list of numeric elements
   params <- x$params
   checkmate::assert_list(params, types = "numeric", names = "strict")
@@ -80,11 +84,10 @@ validate_ecowave_kernel <- function(x) {
   # params must not include the random variable
   checkmate::assert_disjunct(names(params), names(expr))
 
-  # params must not include built-in constants
-  checkmate::assert_disjunct(names(params), "pi")
+  # params must not include reserved constants
+  checkmate::assert_disjunct(names(params), reserved_consts())
 
-  # params must include only the non-random variables present in expr
-  nr_vars <- vars[!(vars %in% names(expr))]
+  # params must include only non-random variables in expr
   checkmate::assert_subset(names(params), nr_vars)
 
   # If supplied:

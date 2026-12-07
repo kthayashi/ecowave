@@ -79,6 +79,10 @@ validate_ecowave_model <- function(x) {
   vars <- unique(unlist(lapply(exprs, all.vars)))
   checkmate::assert_subset(names(exprs), vars)
 
+  # Non-state variables in exprs must not include reserved variables
+  ns_vars <- vars[!(vars %in% names(exprs))]
+  checkmate::assert_disjunct(ns_vars, reserved_vars())
+
   # params must be a named list of numeric elements
   params <- x$params
   checkmate::assert_list(params, types = "numeric", names = "strict")
@@ -86,8 +90,10 @@ validate_ecowave_model <- function(x) {
   # params must not include state variables
   checkmate::assert_disjunct(names(params), names(exprs))
 
-  # params must include only non-state variables present in exprs
-  ns_vars <- vars[!(vars %in% names(exprs))]
+  # params must not include reserved constants
+  checkmate::assert_disjunct(names(params), reserved_consts())
+
+  # params must include only non-state variables in exprs
   checkmate::assert_subset(names(params), ns_vars)
 
   # If supplied:
