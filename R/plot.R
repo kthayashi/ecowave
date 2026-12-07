@@ -1,21 +1,52 @@
 #' Plot method for class `ecowave_sim`
 #'
-#' @param x An object of class `ecowave_sim`.
-#' @param t A numeric vector of times at which to plot simulation results, where
-#'   0 \eqn{\leq} `t` \eqn{\leq} `iterations` (the default).
-#' @param col A vector of line colors, where `col[i]` is the color for species
-#'   `i`.
-#' @param legend Logical: whether to add a legend to the plot. Default is
-#'   `FALSE`.
-#' @param args_plot A list of potential arguments passed to [base::plot()].
-#' @param args_lines A list of potential arguments passed to
-#'   [graphics::lines()].
-#' @param args_legend A list of potential arguments passed to
-#'   [graphics::legend()].
-#' @param ... Other potential arguments.
+#' Plot simulated population densities (y) across the spatial domain (x) at
+#' select time points.
+#'
+#' @param x
+#' An object of class `ecowave_sim`.
+#'
+#' @param t
+#' An integer vector of time points to plot. Values must be unique from `0`
+#' (initial state) to `iter` (final state, the default), where `iter` is the
+#' number of simulation iterations ran as recorded in `x`.
+#'
+#' @param col
+#' A vector of line colors for each species. May be one of the following: (1)
+#' The name of a color palette in [palette.pals] (case-sensitive, default is
+#' `"Set 1"`). (2) Indices of colors in the current color [palette]. (3)
+#' Character strings specifying colors.
+#'
+#' @param lty
+#' An integer or character vector of line types for each time point. Default is
+#' to cycle through named line types.
+#'
+#' @param lwd
+#' A numeric vector of line widths for each time point. Default is `1` for all
+#' time points.
+#'
+#' @param legend
+#' Logical: add a legend for line types and widths? Default is `FALSE`.
+#'
+#' @param ...
+#' Potential arguments passed to [plot.default()].
+#'
+#' @param args_lines
+#' A named list of potential arguments passed to [lines()].
+#'
+#' @param args_legend
+#' A named list of potential arguments passed to [legend()]. Ignored if `legend`
+#' is `FALSE`.
+#'
+#' @details
+#' `col` is applied to each species in the order listed in `x`. Similarly, `lty`
+#' and `lwd` are applied to each time point in the order specified in `t`.
+#' Values supplied to these arguments will be recycled or trimmed as needed to
+#' match the number of elements (species, time points) to be plotted.
+#'
+#' @export
 #'
 #' @seealso [ecowave_sim]
-#' @export
 #'
 #' @inherit sim_IDE examples
 plot.ecowave_sim <- function(x,
@@ -45,9 +76,6 @@ plot.ecowave_sim <- function(x,
     min.len = 1,
     unique = TRUE
   )
-
-  # Coerce t to a unique integer vector
-  t <- unique(as.integer(t))
 
   # Resolve potential color palette name passed to col (case-sensitive)
   col <- col %||% "Set 1"
@@ -105,17 +133,16 @@ plot.ecowave_sim <- function(x,
 
   # args_plot must not include reserved formals
   formals_plot <- c("x", "y", "type")
-  checkmate::assert_disjunct(names(args_plot), formals_plot)
+  checkmate::assert_disjunct(
+    names(args_plot),
+    formals_plot,
+    .var.name = "names(list(...))"
+  )
 
   # args_lines must be a named list that does not include reserved formals
   formals_lines <- c("x", "y", "col", "lty", "lwd")
   checkmate::assert_list(args_lines, names = "strict")
   checkmate::assert_disjunct(names(args_lines), formals_lines)
-
-  # args_legend must be a named list that does not include reserved formals
-  formals_legend <- c("lty", "lwd")
-  checkmate::assert_list(args_legend, names = "strict")
-  checkmate::assert_disjunct(names(args_legend), formals_legend)
 
   # Get focal simulation results
   yt <- lapply(x$y, \(yi) yi[t + 1, , drop = FALSE])
@@ -141,7 +168,7 @@ plot.ecowave_sim <- function(x,
   )
 
   # Draw plot
-  do.call(graphics::plot, .args_plot)
+  do.call(graphics::plot.default, .args_plot)
 
   # Add lines
   for (i in 1:n_states) {
@@ -165,6 +192,11 @@ plot.ecowave_sim <- function(x,
 
   # Add legend if requested
   if (legend) {
+    # args_legend must be a named list that does not include reserved formals
+    formals_legend <- c("lty", "lwd")
+    checkmate::assert_list(args_legend, names = "strict")
+    checkmate::assert_disjunct(names(args_legend), formals_legend)
+
     # Construct legend arguments
     .args_legend <- utils::modifyList(
       list(

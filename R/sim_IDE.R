@@ -71,6 +71,7 @@
 #'   init = list(N = c(1, rep(0, nodes - 1)))
 #' )
 #' print(sim1)
+#' plot(sim1)
 #'
 #' # 2. One species with custom parameters
 #' sim2 <- sim_IDE(
@@ -83,6 +84,7 @@
 #'   init = list(N = c(1, rep(0, nodes - 1)))
 #' )
 #' print(sim2)
+#' plot(sim2)
 #'
 #' # 3. Two species with default parameters
 #' sim3 <- sim_IDE(
@@ -96,6 +98,7 @@
 #'   )
 #' )
 #' print(sim3)
+#' plot(sim3)
 #'
 #' # 4. Two species with custom parameters
 #' sim4 <- sim_IDE(
@@ -103,7 +106,7 @@
 #'   kernel = normal(),
 #'   params_model = list(
 #'     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-#'     lambda2 = 0.5, alpha21 = 0.1, alpha22 = 0.4
+#'     lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
 #'   ),
 #'   params_kernel = list(
 #'     N1 = list(sigma = 0.3),
@@ -117,6 +120,7 @@
 #'   )
 #' )
 #' print(sim4)
+#' plot(sim4)
 #'
 #' # 5. Two species with different kernels
 #' sim5 <- sim_IDE(
@@ -124,7 +128,7 @@
 #'   kernel = list(N1 = normal(), N2 = exponential()),
 #'   params_model = list(
 #'     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-#'     lambda2 = 0.5, alpha21 = 0.1, alpha22 = 0.4
+#'     lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
 #'   ),
 #'   params_kernel = list(
 #'     N1 = list(sigma = 0.3),
@@ -138,6 +142,7 @@
 #'   )
 #' )
 #' print(sim5)
+#' plot(sim5)
 sim_IDE <- function(model,
                     kernel,
                     params_model = NULL,

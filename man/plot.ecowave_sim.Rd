@@ -19,27 +19,39 @@
 \arguments{
 \item{x}{An object of class \code{ecowave_sim}.}
 
-\item{t}{A numeric vector of times at which to plot simulation results, where
-0 \eqn{\leq} \code{t} \eqn{\leq} \code{iterations} (the default).}
+\item{t}{An integer vector of time points to plot. Values must be unique from \code{0}
+(initial state) to \code{iter} (final state, the default), where \code{iter} is the
+number of simulation iterations ran as recorded in \code{x}.}
 
-\item{col}{A vector of line colors, where \code{col[i]} is the color for species
-\code{i}.}
+\item{col}{A vector of line colors for each species. May be one of the following: (1)
+The name of a color palette in \link{palette.pals} (case-sensitive, default is
+\code{"Set 1"}). (2) Indices of colors in the current color \link{palette}. (3)
+Character strings specifying colors.}
 
-\item{legend}{Logical: whether to add a legend to the plot. Default is
-\code{FALSE}.}
+\item{lty}{An integer or character vector of line types for each time point. Default is
+to cycle through named line types.}
 
-\item{...}{Other potential arguments.}
+\item{lwd}{A numeric vector of line widths for each time point. Default is \code{1} for all
+time points.}
 
-\item{args_lines}{A list of potential arguments passed to
-\code{\link[graphics:lines]{graphics::lines()}}.}
+\item{legend}{Logical: add a legend for line types and widths? Default is \code{FALSE}.}
 
-\item{args_legend}{A list of potential arguments passed to
-\code{\link[graphics:legend]{graphics::legend()}}.}
+\item{...}{Potential arguments passed to \code{\link[=plot.default]{plot.default()}}.}
 
-\item{args_plot}{A list of potential arguments passed to \code{\link[base:plot]{base::plot()}}.}
+\item{args_lines}{A named list of potential arguments passed to \code{\link[=lines]{lines()}}.}
+
+\item{args_legend}{A named list of potential arguments passed to \code{\link[=legend]{legend()}}. Ignored if \code{legend}
+is \code{FALSE}.}
 }
 \description{
-Plot method for class \code{ecowave_sim}
+Plot simulated population densities (y) across the spatial domain (x) at
+select time points.
+}
+\details{
+\code{col} is applied to each species in the order listed in \code{x}. Similarly, \code{lty}
+and \code{lwd} are applied to each time point in the order specified in \code{t}.
+Values supplied to these arguments will be recycled or trimmed as needed to
+match the number of elements (species, time points) to be plotted.
 }
 \examples{
 # Spatial domain
@@ -55,6 +67,7 @@ sim1 <- sim_IDE(
   init = list(N = c(1, rep(0, nodes - 1)))
 )
 print(sim1)
+plot(sim1)
 
 # 2. One species with custom parameters
 sim2 <- sim_IDE(
@@ -67,6 +80,7 @@ sim2 <- sim_IDE(
   init = list(N = c(1, rep(0, nodes - 1)))
 )
 print(sim2)
+plot(sim2)
 
 # 3. Two species with default parameters
 sim3 <- sim_IDE(
@@ -80,6 +94,7 @@ sim3 <- sim_IDE(
   )
 )
 print(sim3)
+plot(sim3)
 
 # 4. Two species with custom parameters
 sim4 <- sim_IDE(
@@ -87,7 +102,7 @@ sim4 <- sim_IDE(
   kernel = normal(),
   params_model = list(
     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-    lambda2 = 0.5, alpha21 = 0.1, alpha22 = 0.4
+    lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
   ),
   params_kernel = list(
     N1 = list(sigma = 0.3),
@@ -101,6 +116,7 @@ sim4 <- sim_IDE(
   )
 )
 print(sim4)
+plot(sim4)
 
 # 5. Two species with different kernels
 sim5 <- sim_IDE(
@@ -108,7 +124,7 @@ sim5 <- sim_IDE(
   kernel = list(N1 = normal(), N2 = exponential()),
   params_model = list(
     lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-    lambda2 = 0.5, alpha21 = 0.1, alpha22 = 0.4
+    lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
   ),
   params_kernel = list(
     N1 = list(sigma = 0.3),
@@ -122,6 +138,7 @@ sim5 <- sim_IDE(
   )
 )
 print(sim5)
+plot(sim5)
 }
 \seealso{
 \link{ecowave_sim}
