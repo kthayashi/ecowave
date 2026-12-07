@@ -17,6 +17,7 @@ Depends:
 Imports: 
     checkmate,
     graphics,
+    grDevices,
     stats,
     utils
 Encoding: UTF-8

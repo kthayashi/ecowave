@@ -30,3 +30,16 @@ strtrunc <- function(x, w) {
   x <- strtrim(x, w - 3)
   paste(x, "...", sep = "")
 }
+
+#' Recycle indices within a maximum index
+#'
+#' @param x A numeric vector.
+#' @param m The maximum index.
+#'
+#' @returns A numeric vector with all elements in `seq(1, m)`.
+#' @noRd
+reindex <- function(x, m) {
+  checkmate::assert_numeric(x, lower = 1)
+  checkmate::assert_integerish(m, lower = 1, any.missing = FALSE, len = 1)
+  floor((x - 1) %% m) + 1
+}

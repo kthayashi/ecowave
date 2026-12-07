@@ -99,7 +99,7 @@ validate_ecowave_sim <- function(x) {
   # args must be a named list of select element types
   checkmate::assert_list(
     x$args,
-    types = c("numeric", "character", "list"),
+    types = c("numeric", "character", "logical", "list"),
     names = "strict"
   )
 
