@@ -3,7 +3,7 @@
 \name{params}
 \alias{params}
 \alias{params<-}
-\title{Access and replace default parameters}
+\title{Extract or replace parameter values of models and kernels}
 \usage{
 params(x)
 
@@ -12,34 +12,36 @@ params(x) <- value
 \arguments{
 \item{x}{An object of class \code{ecowave_model} or \code{ecowave_kernel}.}
 
-\item{value}{A named list of parameter values. Alternatively, a list or
-vector when replacing a subset of \code{params(x)}.}
+\item{value}{A named list of parameter values.}
 }
 \value{
 A named list of parameter values.
 }
 \description{
-Access and replace default parameters
+Extract or replace parameter values of models and kernels
 }
 \details{
-\code{params()} is a generic function with methods defined for the following
-classes: \code{ecowave_model}, \code{ecowave_kernel}.
+\code{params()} is a generic function with methods defined for classes
+\code{ecowave_model} and \code{ecowave_kernel}.
 }
 \examples{
-# Get default parameters for a model
-params(beverton_holt(1))
+# Get default parameter values for a model
+m <- beverton_holt(1)
+params(m)
 
-# Modify default parameters for a model
-beverton_holt_1sp <- beverton_holt(1)
-params(beverton_holt_1sp)["lambda"] <- 2
+# Modify default parameter values for a model
+params(m) <- list(lambda = 2, alpha = 0.2)
+params(m)$lambda <- 1.25
+params(m)[["alpha"]] <- 0.1
 
-# or equivalently:
-beverton_holt_1sp <- modify_params(beverton_holt(1), lambda = 2)
+# or equivalently
+m <- modify_params(m, list(lambda = 2, alpha = 0.2))
+m <- modify_params(m, lambda = 1.25, alpha = 0.1)
 }
 \seealso{
 \code{\link[=modify_params]{modify_params()}}
 
-Population growth models: \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}
+\code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_models}
 
-Dispersal kernels: \link{ecowave_kernels}, \code{\link[=ecowave_kernel]{ecowave_kernel()}}
+\code{\link[=ecowave_kernel]{ecowave_kernel()}}, \link{ecowave_kernels}
 }

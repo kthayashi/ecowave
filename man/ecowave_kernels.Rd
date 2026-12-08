@@ -3,11 +3,14 @@
 \name{ecowave_kernels}
 \alias{ecowave_kernels}
 \alias{normal}
+\alias{gaussian}
 \alias{exponential}
 \alias{delta}
 \title{Dispersal kernels}
 \usage{
 normal()
+
+gaussian()
 
 exponential()
 
@@ -20,25 +23,45 @@ An object of class \code{ecowave_kernel}.
 Dispersal kernels
 }
 \details{
-Kernels and their parameters are described in the order listed above:
+The following kernels are provided:
 
-\subsection{Normal distribution}{
-\itemize{
-\item \code{sd}: Standard deviation.
-}
+\subsection{Normal (Gaussian) distribution}{
+
+\eqn{K(x) = \frac{1}{\sqrt{2 \pi \sigma^2}} e^{-x^2 / 2 \sigma^2}}
 }
 
 \subsection{Exponential distribution}{
-\itemize{
-\item \code{rate}: Exponential rate.
+
+\eqn{
+  K(x) =
+  \begin{cases}
+    \lambda e^{-\lambda x} \quad (x \ge 0) \\
+    0 \quad (x < 0)
+  \end{cases}
 }
 }
 
-\subsection{Kronecker delta function}{
+\subsection{Dirac delta function (see note)}{
 
-Returns 1 when \code{x} is 0; otherwise returns 0. Discrete analog of the
-Dirac delta function. Used to simulate no dispersal. Takes no parameters.
+\eqn{
+  K(x) =
+  \begin{cases}
+    0 \quad (x \neq 0) \\
+    \infty \quad (x = 0)
+  \end{cases}
 }
+}
+}
+\note{
+The Dirac delta function is implemented as its discrete analog, the
+Kronecker delta function, such that the function returns 1 when \code{x} is 0 (as
+determined by comparing against a tolerance, \code{tol}) and otherwise returns 0.
+This function can be used to simulate no dispersal.
+}
+\examples{
+# Create kernels
+normal()
+exponential()
 }
 \seealso{
 \code{\link[=ecowave_kernel]{ecowave_kernel()}}

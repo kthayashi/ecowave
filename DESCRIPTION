@@ -1,5 +1,5 @@
 Package: ecowave
-Title: Simulate Ecotones as Traveling Population Waves
+Title: Simulate and Analyze Population Dynamics of Ecotones
 Version: 0.0.0.9000
 Authors@R: c(
     person(c("Kenji", "T."), "Hayashi", , "kenji.hayashi@rice.edu", role = c("aut", "cre"),
@@ -7,18 +7,24 @@ Authors@R: c(
     person(c("Tom", "E. X."), "Miller", , "tom.miller@rice.edu", role = "aut",
            comment = c(ORCID = "0000-0003-3208-6067"))
   )
-Description: Simulate and analyze ecological invasions and ecotones using
-    integrodifference equations, in which population spread manifests as
-    traveling waves.
+Description: ecowave is an R package for simulating and analyzing the population
+    dynamics of ecotones—zones of transition between neighboring ecosystems. The
+    package implements integrodifference equations (IDEs) in which populations
+    spread as traveling waves that collide to form ecotones. Common population
+    growth models and dispersal kernels are provided for one- and two-species
+    cases. Users can also define their own models and kernels for any number of
+    species. Methods are provided for inspecting, plotting, and analyzing
+    simulation results.
 URL: https://github.com/kthayashi/ecowave
 BugReports: https://github.com/kthayashi/ecowave/issues
 Depends:
-    R (>= 4.1.0)
+    R (>= 4.4.0)
 Imports: 
     checkmate,
     graphics,
+    grDevices,
     stats,
     utils
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.0.0

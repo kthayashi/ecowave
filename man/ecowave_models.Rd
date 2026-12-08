@@ -3,18 +3,21 @@
 \name{ecowave_models}
 \alias{ecowave_models}
 \alias{beverton_holt}
-\alias{beverton_holt_alt}
+\alias{beverton_holt_allee}
 \alias{ricker}
+\alias{ricker_allee}
 \title{Population growth models}
 \usage{
-beverton_holt(n_sp)
+beverton_holt(n)
 
-beverton_holt_alt(n_sp)
+beverton_holt_allee(n)
 
-ricker(n_sp)
+ricker(n)
+
+ricker_allee(n)
 }
 \arguments{
-\item{n_sp}{The number of species to be included in the model (1 or 2).}
+\item{n}{The number of species to include in the model.}
 }
 \value{
 An object of class \code{ecowave_model}.
@@ -23,15 +26,15 @@ An object of class \code{ecowave_model}.
 Population growth models
 }
 \details{
-Models are described in the order listed above:
+The following models are provided as one- or two-species systems:
 
 \subsection{Beverton-Holt model}{
 
-Single-species model:
+One species:
 
 \eqn{N_{t+1} = \lambda N_t / (1 + \alpha N_t)}
 
-Two-species model:
+Two species:
 
 \eqn{
 N_{1,t+1} = \lambda_1 N_{1,t} / (1 + \alpha_{11} N_{1,t} + \alpha_{12} N_{2,t}) \\
@@ -39,38 +42,68 @@ N_{2,t+1} = \lambda_2 N_{2,t} / (1 + \alpha_{21} N_{1,t} + \alpha_{22} N_{2,t})
 }
 }
 
-\subsection{Beverton-Holt model (alternative parameterization)}{
+\subsection{Beverton-Holt model with Allee effects}{
 
-Single-species model:
+Follows Walker and Gilbert (2025). Allee effects are weak if
+\eqn{B < \lambda - 1} and strong if \eqn{B > \lambda - 1}.
 
-\eqn{N_{t+1} = \lambda N_t / (1 + \beta N_t)}
+One species:
 
-Two-species model:
+\eqn{N_{t+1} = \lambda N_t / [1 + \alpha N_t + B / (1 + N_t / b)]}
+
+Two species:
 
 \eqn{
-N_{1,t+1} = \lambda_1 N_{1,t} / [1 + \beta_1 (N_{1,t} + \alpha_1 N_{2,t})] \\
-N_{2,t+1} = \lambda_2 N_{2,t} / [1 + \beta_2 (\alpha_2 N_{1,t} + N_{2,t})]
+N_{1,t+1} = \lambda_1 N_{1,t} / [1 + \alpha_{11} N_{1,t} + \alpha_{12} N_{2,t} + B_1 / (1 + N_{1,t} / b_1)] \\
+N_{2,t+1} = \lambda_2 N_{2,t} / [1 + \alpha_{21} N_{1,t} + \alpha_{22} N_{2,t} + B_2 / (1 + N_{2,t} / b_2)]
 }
 }
 
 \subsection{Ricker model}{
 
-Single-species model:
+One species:
 
 \eqn{N_{t+1} = \lambda N_t e^{-\alpha N_t}}
 
-Two-species model:
+Two species:
 
 \eqn{
 N_{1,t+1} = \lambda_1 N_{1,t} e^{-\alpha_{11} N_{1,t} - \alpha_{12} N_{2,t}} \\
 N_{2,t+1} = \lambda_2 N_{2,t} e^{-\alpha_{21} N_{1,t} - \alpha_{22} N_{2,t}}
 }
 }
+
+\subsection{Ricker model with Allee effects}{
+
+Reparameterized from Walker and Gilbert (2025). Allee effects are weak if
+\eqn{B < \ln \lambda} and strong if \eqn{B > \ln \lambda}.
+
+One species:
+
+\eqn{N_{t+1} = \lambda N_t e^{-\alpha N_t - B / (1 + N_t / b)}}
+
+Two species:
+
+\eqn{
+N_{1,t+1} = \lambda_1 N_{1,t} e^{-\alpha_{11} N_{1,t} - \alpha_{12} N_{2,t} - B_1 / (1 + N_{1,t} / b_1)} \\
+N_{2,t+1} = \lambda_2 N_{2,t} e^{-\alpha_{21} N_{1,t} - \alpha_{22} N_{2,t} - B_2 / (1 + N_{2,t} / b_2)}
+}
+}
 }
 \examples{
-# Get single- or two-species versions of a model
+# Create one- or two-species versions of a model
 beverton_holt(1)
 beverton_holt(2)
+}
+\references{
+Beverton, R.J.H. & Holt, S.J. (1957). On the Dynamics of Exploited Fish
+Populations. Fishery Investigations. H. M. Stationery Office, London, UK.
+
+Ricker, W.E. (1954). Stock and recruitment. Journal of the Fisheries Research
+Board of Canada, 11, 559–623.
+
+Walker, E.J. & Gilbert, B. (2025). Allee effects and coexistence. The
+American Naturalist, 205, 559–571. \url{https://doi.org/10.1086/735419}
 }
 \seealso{
 \code{\link[=ecowave_model]{ecowave_model()}}

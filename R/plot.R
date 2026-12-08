@@ -1,142 +1,216 @@
-#' Plot method for class `ecowave_sim_IDE`
+#' Plot method for class `ecowave_sim`
 #'
-#' @param x An object of class `ecowave_sim_IDE`.
-#' @param t A numeric vector of times at which to plot simulation results, where
-#'   0 \eqn{\leq} `t` \eqn{\leq} `iterations` (the default).
-#' @param col A vector of line colors, where `col[i]` is the color for species
-#'   `i`.
-#' @param legend Logical: whether to add a legend to the plot. Default is
-#'   `FALSE`.
-#' @param args_plot A list of potential arguments passed to [base::plot()].
-#' @param args_lines A list of potential arguments passed to
-#'   [graphics::lines()].
-#' @param args_legend A list of potential arguments passed to
-#'   [graphics::legend()].
-#' @param ... Other potential arguments.
+#' Plot simulated population densities (y) across the spatial domain (x) at
+#' select time points.
 #'
-#' @seealso [simulate_IDE()]
+#' @param x
+#' An object of class `ecowave_sim`.
+#'
+#' @param t
+#' An integer vector of time points to plot. Values must be unique from `0`
+#' (initial state) to `iter` (final state, the default), where `iter` is the
+#' number of simulation iterations ran as recorded in `x`.
+#'
+#' @param col
+#' A vector of line colors for each species. May be one of the following: (1)
+#' The name of a color palette in [palette.pals] (case-sensitive, default is
+#' `"Set 1"`). (2) Indices of colors in the current color [palette]. (3)
+#' Character strings specifying colors.
+#'
+#' @param lty
+#' An integer or character vector of line types for each time point. Default is
+#' to cycle through named line types.
+#'
+#' @param lwd
+#' A numeric vector of line widths for each time point. Default is `1` for all
+#' time points.
+#'
+#' @param legend
+#' Logical: add a legend for line types and widths? Default is `FALSE`.
+#'
+#' @param ...
+#' Potential arguments passed to [plot.default()].
+#'
+#' @param args_lines
+#' A named list of potential arguments passed to [lines()].
+#'
+#' @param args_legend
+#' A named list of potential arguments passed to [legend()]. Ignored if `legend`
+#' is `FALSE`.
+#'
+#' @details
+#' `col` is applied to each species in the order listed in `x`. Similarly, `lty`
+#' and `lwd` are applied to each time point in the order specified in `t`.
+#' Values supplied to these arguments will be recycled or trimmed as needed to
+#' match the number of elements (species, time points) to be plotted.
+#'
 #' @export
 #'
-#' @inherit simulate_IDE examples
-plot.ecowave_sim_IDE <- function(x,
-                                 t = x$config$iterations,
-                                 col = c("red", "blue"),
-                                 legend = FALSE,
-                                 args_plot = list(),
-                                 args_lines = list(),
-                                 args_legend = list(),
-                                 ...) {
-  checkmate::assert_class(x, "ecowave_sim_IDE")
+#' @seealso [ecowave_sim]
+#'
+#' @inherit sim_IDE examples
+plot.ecowave_sim <- function(x,
+                             t = NULL,
+                             col = NULL,
+                             lty = NULL,
+                             lwd = NULL,
+                             legend = FALSE,
+                             ...,
+                             args_lines = list(),
+                             args_legend = list()) {
+  # x must be an object of class ecowave_sim
+  checkmate::assert_class(x, "ecowave_sim")
 
-  iterations <- x$config$iterations
+  # Extract info about state variables
+  states <- names(x$y)
+  n_states <- length(states)
+
+  # t must be a non-empty vector of unique integers between 0 and iter
+  iter <- x$args$iter
+  t <- t %||% iter
   checkmate::assert_integerish(
     t,
     lower = 0,
-    upper = iterations,
+    upper = iter,
+    any.missing = FALSE,
     min.len = 1,
-    max.len = iterations + 1
+    unique = TRUE
   )
 
-  n_sp <- x$model$n_sp
-  checkmate::assert_vector(col, min.len = n_sp, max.len = 2)
-
-  checkmate::assert_logical(legend, len = 1)
-
-  checkmate::assert_list(args_plot)
-
-  if (!is.null(names(args_plot))) {
-    checkmate::assert_names(
-      names(args_plot),
-      type = "unique",
-      disjunct.from = c("x", "type")
-    )
+  # Resolve potential color palette name passed to col (case-sensitive)
+  col <- col %||% "Set 1"
+  if (
+    is.character(col) &&
+    length(col) == 1 &&
+    col %in% grDevices::palette.pals()
+  ) {
+    col <- grDevices::palette.colors(n_states, col)
   }
 
-  checkmate::assert_list(args_lines)
-
-  if (!is.null(names(args_lines))) {
-    checkmate::assert_names(
-      names(args_lines),
-      type = "unique",
-      disjunct.from = c("x", "y", "col", "lty")
-    )
+  # Resolve potential color palette indices passed to col
+  # col = 0 is not supported
+  if (is.numeric(col)) {
+    pal <- grDevices::palette()
+    col <- pal[reindex(col, length(pal))]
   }
 
-  checkmate::assert_list(args_legend)
+  # col must now be a non-empty character vector
+  checkmate::assert_character(col, any.missing = FALSE, min.len = 1)
 
-  if (!is.null(names(args_legend))) {
-    checkmate::assert_names(
-      names(args_legend),
-      type = "unique",
-      disjunct.from = c("legend", "lty")
-    )
+  # Recycle or trim colors to match the number of states
+  col <- rep_len(col, n_states)
+
+  # Resolve potential line type indices passed to lty
+  # lty = 0 is not supported
+  lty <- lty %||% match(t, sort(t, decreasing = TRUE))
+  if (is.numeric(lty)) {
+    lnm <- c("solid", "dashed", "dotted", "dotdash", "longdash", "twodash")
+    lty <- lnm[reindex(lty, length(lnm))]
   }
 
-  args_dots <- list(...)
+  # lty must now be a non-empty character vector
+  # lty = "blank" is not supported
+  checkmate::assert_character(lty, any.missing = FALSE, min.len = 1)
+  checkmate::assert_disjunct(lty, "blank")
 
-  if (length(args_dots) > 0) {
-    checkmate::assert_names(
-      names(args_dots),
-      type = "unique",
-      disjunct.from = c(names(args_plot), "x", "type"),
-      .var.name = "..."
-    )
-  }
+  # Recycle or trim line types to match the number of times
+  lty <- rep_len(lty, length(t))
 
-  # Get focal results
-  results <- x$results
-  results_t <- lapply(results, \(i) i[t + 1, , drop = FALSE])
+  # lwd must be a non-empty numeric vector
+  # lwd = 0 is not supported
+  lwd <- lwd %||% 1
+  checkmate::assert_numeric(lwd, lower = 0, any.missing = FALSE, min.len = 1)
+  checkmate::assert_true(all(lwd > 0))
+
+  # Recycle of trim line widths to match the number of times
+  lwd <- rep_len(lwd, length(t))
+
+  # legend must be logical of length 1
+  checkmate::assert_logical(legend, any.missing = FALSE, len = 1)
+
+  # Capture potential arguments to plot in list
+  args_plot <- list(...)
+
+  # args_plot must not include reserved formals
+  formals_plot <- c("x", "y", "type")
+  checkmate::assert_disjunct(
+    names(args_plot),
+    formals_plot,
+    .var.name = "names(list(...))"
+  )
+
+  # args_lines must be a named list that does not include reserved formals
+  formals_lines <- c("x", "y", "col", "lty", "lwd")
+  checkmate::assert_list(args_lines, names = "strict")
+  checkmate::assert_disjunct(names(args_lines), formals_lines)
+
+  # Get focal simulation results
+  yt <- lapply(x$y, \(yi) yi[t + 1, , drop = FALSE])
 
   # Prepare axes
-  xseq <- x$domain$x
+  xseq <- x$x
   xmin <- min(xseq)
   xmax <- max(xseq)
-  ymax <- max(unlist(results_t))
+  ymax <- max(unlist(yt))
 
-  # Prepare plot arguments
+  # Construct plot arguments
   .args_plot <- utils::modifyList(
     list(
       x = xseq,
+      y = xseq,
       type = "n",
       xlim = c(xmin, xmax),
       ylim = c(0, ymax),
-      xlab = "Space",
-      ylab = "Population density"
+      xlab = "x",
+      ylab = "y"
     ),
-    c(args_plot, args_dots)
+    args_plot
   )
 
-  # Prepare plot
-  do.call("plot", .args_plot)
+  # Draw plot
+  do.call(graphics::plot.default, .args_plot)
 
   # Add lines
-  for (i in 1:length(t)) {
-    for (j in 1:n_sp) {
-      # Prepare lines arguments
+  for (i in 1:n_states) {
+    for (j in 1:length(t)) {
+      # Construct lines arguments
       .args_lines <- utils::modifyList(
         list(
           x = xseq,
-          y = results_t[[j]][i, ],
-          col = col[j],
-          lty = (length(t):1)[i]
+          y = yt[[i]][j, ],
+          col = col[i],
+          lty = lty[j],
+          lwd = lwd[j]
         ),
         args_lines
       )
 
-      # Plot lines
-      do.call("lines", .args_lines)
+      # Draw lines
+      do.call(graphics::lines, .args_lines)
     }
   }
 
-  # Add legend
+  # Add legend if requested
   if (legend) {
-    # Prepare legend arguments
+    # args_legend must be a named list that does not include reserved formals
+    formals_legend <- c("lty", "lwd")
+    checkmate::assert_list(args_legend, names = "strict")
+    checkmate::assert_disjunct(names(args_legend), formals_legend)
+
+    # Construct legend arguments
     .args_legend <- utils::modifyList(
-      list(x = "topright", legend = t, lty = length(t):1, title = "Time"),
+      list(
+        x = "topright",
+        legend = t,
+        col = ifelse(length(col) == 1, col, "black"),
+        lty = lty,
+        lwd = lwd,
+        title = "t"
+      ),
       args_legend
     )
 
-    # Plot legend
-    do.call("legend", .args_legend)
+    # Draw legend
+    do.call(graphics::legend, .args_legend)
   }
 }

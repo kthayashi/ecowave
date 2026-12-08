@@ -9,17 +9,18 @@
 
 ## Overview
 
-ecowave is an R package for simulating and analyzing ecological
-invasions and ecotones using integrodifference equations (IDEs), in
-which population spread manifests as traveling waves. A handful of
-population growth models and dispersal kernels are provided, with
-support for single- and two-species cases. Users can also define and use
-their own models and kernels. Methods are provided for inspecting,
+**ecowave** is an R package for simulating and analyzing the population
+dynamics of ecotones—zones of transition between neighboring ecosystems.
+The package implements integrodifference equations (IDEs) in which
+populations spread as traveling waves that collide to form ecotones.
+Common population growth models and dispersal kernels are provided for
+one- and two-species cases. Users can also define their own models and
+kernels for any number of species. Methods are provided for inspecting,
 plotting, and analyzing simulation results.
 
 ## Installation
 
-Install ecowave from GitHub:
+Install **ecowave** from GitHub:
 
 ``` r
 # install.packages("pak")
@@ -32,123 +33,114 @@ pak::pkg_install("kthayashi/ecowave")
 library(ecowave)
 ```
 
-We start by specifying a population growth model and a dispersal kernel,
-which together describe how populations grow locally and disperse across
-the spatial domain as described by an integrodifference equation of the
-general form:
+Start by specifying (1) a population growth model, $G(N_t(y))$, that
+describes local population growth at node $y$ and (2) a dispersal
+kernel, $K(x, y)$, that gives the probability of dispersal from node $y$
+to $x$. Together, these functions describe how populations grow and
+disperse across the spatial domain as represented by an
+integrodifference equation (IDE) of the general form:
 
 $$
-N_{t+1}(x) = \int K(x - y) \ G(N_t(y)) \ dy
+N_{t+1}(x) = \int K(x, y) \ G(N_t(y)) \ dy
 $$
 
-where $K$ is a dispersal kernel that gives the probability of dispersing
-from node $y$ to node $x$, and $G$ is a growth function that describes
-local population growth at node $y$.
-
-Here, let’s use the classical single-species Beverton-Holt growth
-function:
+Here, let’s use the classical Beverton-Holt model with one species:
 
 ``` r
-(model <- beverton_holt(1))
-#> N = lambda * N/(1 + alpha * N)
+model <- beverton_holt(1)
+
+model
+#> N[t + 1] = lambda * N[t]/(1 + alpha * N[t])
 ```
 
 and a normal (or Gaussian) dispersal kernel:
 
 ``` r
-(kernel <- normal())
-#> stats::dnorm(x, mean = 0, sd = sd)
+kernel <- normal()
+
+kernel
+#> K(x) = dnorm(x, mean = 0, sd = sigma)
 ```
 
-To simulate spatial population dynamics, we supply our `model` and
-`kernel` to `simulate_IDE()` along with (optional) custom parameter
-values and configurations:
+Next, define the spatial domain in terms of its extent (`diam`) and the
+number of `nodes`:
 
 ``` r
-sim1 <- simulate_IDE(
+diam <- 50
+nodes <- 2^10 + 1
+```
+
+Simulate an IDE comprised of our `model` and `kernel` with (optional)
+custom parameters:
+
+``` r
+sim1 <- sim_IDE(
   model = model,
   kernel = kernel,
-  params_model = list(lambda = 1.1, alpha = 0.2),
-  params_kernel = list(sd = 0.5),
-  iterations = 200
+  params_model = list(lambda = 1.2, alpha = 0.2),
+  params_kernel = list(sigma = 0.2),
+  diam = diam,
+  nodes = nodes,
+  init = list(N = c(1, rep(0, nodes - 1))),
+  iter = 300
 )
-```
 
-The simulation output is comprised of numerical simulation results and
-metadata:
-
-``` r
-print(sim1)
+sim1
 #> 
-#> Simulation of class ecowave_sim_IDE 
+#> Simulation of class ecowave_sim_IDE
 #> 
-#>       Model: beverton_holt (1 species) 
-#>      Kernel: normal 
-#>       Nodes: 1025 
-#>  Iterations: 200 
+#>       Model: Beverton-Holt
+#>      Kernel: Normal
+#>    Diameter: 50
+#>       Nodes: 1025
+#>  Iterations: 300
 #> 
-#>     Results: 
-#>      $ N: num [1:201, 1:1025] 1 0.1736 0.0772 0.0481 0.0349 ...
+#>         $ x: num [1:1025] -25 -25 -24.9 -24.9 -24.8 ...
+#>         $ y:
+#>          ..$ N: num [1:301, 1:1025] 1 0.0974 0.0463 0.0313 0.0247 ...
 ```
 
-We can plot the simulation results at select time steps as:
+Plot simulation results at select time points:
 
 ``` r
-plot(sim1, t = c(50, 100, 150, 200), legend = TRUE)
+plot(sim1, t = c(100, 200, 300), legend = TRUE)
 ```
 
-<img src="man/figures/README-plot-sim1-1.png" width="100%" />
+<img src="man/figures/README-plot-sim1-1.png" alt="" width="80%" />
 
-We can also calculate the traveling wave speed between two time steps
-as:
-
-``` r
-wave_speed(sim1, from = 190, to = 200)
-#> [1]        NA 0.2099609
-```
-
-where the first element is the wave speed for the left wave edge (`NA`
-here because the wave is truncated) and the second element is the wave
-speed for the right wave edge (expanding here).
-
-This workflow can accommodate different population growth models (e.g.,
-Beverton-Holt vs. Ricker), dispersal kernels (e.g., normal
-vs. exponential), and numbers of species (i.e., one or two). For
-example:
+Users can simulate different combinations of population growth models
+and dispersal kernels (including user-defined models and kernels) for
+different numbers of species. For example:
 
 ``` r
-sim2 <- simulate_IDE(
+sim2 <- sim_IDE(
   model = ricker(2),
-  kernel = exponential(),
-  params_model = NULL, # use default model parameters
-  params_kernel = list(rate = 2),
-  iterations = 200
+  kernel = list(N1 = normal(), N2 = exponential()),
+  params_kernel = list(N1 = list(sigma = 0.2), N2 = list(lambda = 5)),
+  diam = diam,
+  nodes = nodes,
+  init = list(N1 = c(1, rep(0, nodes - 1)), N2 = c(rep(0, nodes - 1), 1)),
+  iter = 300
 )
 
-print(sim2)
+sim2
 #> 
-#> Simulation of class ecowave_sim_IDE 
+#> Simulation of class ecowave_sim_IDE
 #> 
-#>       Model: ricker (2 species) 
-#>      Kernel: exponential, exponential 
-#>       Nodes: 1025 
-#>  Iterations: 200 
+#>       Model: Ricker
+#>      Kernel: Normal, Exponential
+#>    Diameter: 50
+#>       Nodes: 1025
+#>  Iterations: 300
 #> 
-#>     Results: 
-#>      $ N1: num [1:201, 1:1025] 1 0.2291 0.1019 0.0663 0.0521 ...
-#>      $ N2: num [1:201, 1:1025] 0 0 0 0 0 0 0 0 0 0 ...
-
-plot(sim2, t = c(100, 150), legend = TRUE)
+#>         $ x: num [1:1025] -25 -25 -24.9 -24.9 -24.8 ...
+#>         $ y:
+#>          ..$ N1: num [1:301, 1:1025] 1 0.1102 0.0549 0.0388 0.032 ...
+#>          ..$ N2: num [1:301, 1:1025] 0 0 0 0 0 0 0 0 0 0 ...
 ```
-
-<img src="man/figures/README-plot-sim2-1.png" width="100%" />
 
 ``` r
-# Wave speed for species 1 (red)
-wave_speed(sim2, from = 100, to = 150, sp = 1)
-#> [1]        NA 0.1181641
-
-# Wave speed for species 2 (blue)
-wave_speed(sim2, from = 100, to = 150, sp = 2)
-#> [1] -0.05761719          NA
+plot(sim2, t = c(100, 200, 300), legend = TRUE)
 ```
+
+<img src="man/figures/README-plot-sim2-1.png" alt="" width="80%" />

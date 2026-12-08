@@ -4,50 +4,45 @@
 \alias{growth}
 \title{Compute population growth}
 \usage{
-growth(N, model, params = NULL)
+growth(x, model, params = NULL)
 }
 \arguments{
-\item{N}{Population density.
-\itemize{
-\item For single-species models: a numeric vector.
-\item For two-species models: a named list whose elements are numeric vectors
-for species 1 (\code{N1}) and species 2 (\code{N2}), respectively.
-}}
+\item{x}{A named list of population densities at time \eqn{t}.}
 
 \item{model}{An object of class \code{ecowave_model}.}
 
-\item{params}{A named list of parameter values. If \code{NULL} (the default),
-default parameters given by \code{params(model)} are used.}
+\item{params}{An optional named list of parameter values.}
 }
 \value{
-Population density after implementing population growth for a single
-time step, returned in the same format as supplied to \code{N}.
+A named list of population densities at time \eqn{t + 1}.
 }
 \description{
 Compute population growth
 }
 \examples{
-# Single-species model with default parameters
-N <- 1
-growth(N, model = beverton_holt(1))
+# One-species model with default parameters
+growth(list(N = 1), model = beverton_holt(1))
 
-# Single-species model with custom parameters
-N <- 1
-params <- list(lambda = 2, alpha = 0.2)
-growth(N, model = beverton_holt(1), params = params)
+# One-species model with custom parameters
+growth(
+  list(N = 1),
+  model = beverton_holt(1),
+  params = list(lambda = 2, alpha = 0.2)
+)
 
 # Two-species model with default parameters
-N <- list(N1 = 1, N2 = 1)
-growth(N, model = beverton_holt(2))
+growth(list(N1 = 1, N2 = 1), model = beverton_holt(2))
 
 # Two-species model with custom parameters
-N <- list(N1 = 1, N2 = 1)
-params <- list(
-  lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
-  lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+growth(
+  list(N1 = 1, N2 = 1),
+  model = beverton_holt(2),
+  params = list(
+    lambda1 = 2, alpha11 = 0.2, alpha12 = 0.2,
+    lambda2 = 2, alpha21 = 0.1, alpha22 = 0.4
+  )
 )
-growth(N, model = beverton_holt(2), params = params)
 }
 \seealso{
-Population growth models: \link{ecowave_models}, \code{\link[=ecowave_model]{ecowave_model()}}
+\code{\link[=ecowave_model]{ecowave_model()}}, \link{ecowave_models}
 }
