@@ -12,11 +12,11 @@
 **ecowave** is an R package for simulating and analyzing the population
 dynamics of ecotones—zones of transition between neighboring ecosystems.
 The package implements integrodifference equations (IDEs) in which
-populations spread as traveling waves that collide to form ecotones. A
-suite of common population growth models and dispersal kernels are
-provided for one- and two-species cases. Users can also define their own
-models and kernels for any number of species. Methods are provided for
-inspecting, plotting, and analyzing simulation results.
+populations spread as traveling waves that collide to form ecotones.
+Common population growth models and dispersal kernels are provided for
+one- and two-species cases. Users can also define their own models and
+kernels for any number of species. Methods are provided for inspecting,
+plotting, and analyzing simulation results.
 
 ## Installation
 
@@ -47,14 +47,22 @@ $$
 Here, let’s use the classical Beverton-Holt model with one species:
 
 ``` r
-(model <- beverton_holt(1))
+model <- beverton_holt(1)
+```
+
+``` r
+model
 #> N[t + 1] = lambda * N[t]/(1 + alpha * N[t])
 ```
 
 and a normal (or Gaussian) dispersal kernel:
 
 ``` r
-(kernel <- normal())
+kernel <- normal()
+```
+
+``` r
+kernel
 #> K(x) = dnorm(x, mean = 0, sd = sigma)
 ```
 
@@ -83,7 +91,7 @@ sim1 <- sim_IDE(
 ```
 
 ``` r
-print(sim1)
+sim1
 #> 
 #> Simulation of class ecowave_sim_IDE
 #> 
@@ -123,7 +131,7 @@ sim2 <- sim_IDE(
 ```
 
 ``` r
-print(sim2)
+sim2
 #> 
 #> Simulation of class ecowave_sim_IDE
 #> 

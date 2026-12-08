@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-**ecowave** is an R package for simulating and analyzing the population dynamics of ecotones—zones of transition between neighboring ecosystems. The package implements integrodifference equations (IDEs) in which populations spread as traveling waves that collide to form ecotones. A suite of common population growth models and dispersal kernels are provided for one- and two-species cases. Users can also define their own models and kernels for any number of species. Methods are provided for inspecting, plotting, and analyzing simulation results.
+**ecowave** is an R package for simulating and analyzing the population dynamics of ecotones—zones of transition between neighboring ecosystems. The package implements integrodifference equations (IDEs) in which populations spread as traveling waves that collide to form ecotones. Common population growth models and dispersal kernels are provided for one- and two-species cases. Users can also define their own models and kernels for any number of species. Methods are provided for inspecting, plotting, and analyzing simulation results.
 
 ## Installation
 
@@ -48,13 +48,21 @@ $$
 Here, let's use the classical Beverton-Holt model with one species:
 
 ```{r model}
-(model <- beverton_holt(1))
+model <- beverton_holt(1)
+```
+
+```{r print-model}
+model
 ```
 
 and a normal (or Gaussian) dispersal kernel:
 
 ```{r kernel}
-(kernel <- normal())
+kernel <- normal()
+```
+
+```{r print-kernel}
+kernel
 ```
 
 Next, define the spatial domain in terms of its extent (`diam`) and the number of `nodes`:
@@ -80,7 +88,7 @@ sim1 <- sim_IDE(
 ```
 
 ```{r print-sim1}
-print(sim1)
+sim1
 ```
 
 Plot simulation results at select time points:
@@ -104,7 +112,7 @@ sim2 <- sim_IDE(
 ```
 
 ```{r print-sim2}
-print(sim2)
+sim2
 ```
 
 ```{r plot-sim2}
