@@ -179,7 +179,7 @@ ricker_allee <- function(n) {
     ecowave_model(
       alist(N = lambda * N * exp(-alpha * N - B / (1 + N / b))),
       params = list(lambda = 1.25, alpha = 0.1, B = 0.1, b = 0.2),
-      name = "Ricker with Allee effects"
+      name = "Ricker with Allee Effects"
     )
   } else {
     ecowave_model(
@@ -191,7 +191,7 @@ ricker_allee <- function(n) {
         lambda1 = 1.25, alpha11 = 0.1, alpha12 = 0.095, B1 = 0.1, b1 = 0.2,
         lambda2 = 1.25, alpha21 = 0.105, alpha22 = 0.1, B2 = 0.1, b2 = 0.2
       ),
-      name = "Ricker with Allee effects"
+      name = "Ricker with Allee Effects"
     )
   }
 }

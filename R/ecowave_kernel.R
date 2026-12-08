@@ -21,7 +21,7 @@
 #' truncated_normal <- ecowave_kernel(
 #'   alist(x = ifelse(abs(x) < abs(a), dnorm(x, mean = 0, sd = sigma), 0)),
 #'   params = list(sigma = 1, a = 2),
-#'   name = "Truncated normal"
+#'   name = "Truncated Normal"
 #' )
 ecowave_kernel <- function(expr, params = NULL, name = NULL) {
   params <- params %||% list()
