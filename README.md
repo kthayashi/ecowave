@@ -48,6 +48,7 @@ Here, let’s use the classical Beverton-Holt model with one species:
 
 ``` r
 model <- beverton_holt(1)
+
 model
 #> N[t + 1] = lambda * N[t]/(1 + alpha * N[t])
 ```
@@ -56,6 +57,7 @@ and a normal (or Gaussian) dispersal kernel:
 
 ``` r
 kernel <- normal()
+
 kernel
 #> K(x) = dnorm(x, mean = 0, sd = sigma)
 ```
@@ -82,6 +84,7 @@ sim1 <- sim_IDE(
   init = list(N = c(1, rep(0, nodes - 1))),
   iter = 300
 )
+
 sim1
 #> 
 #> Simulation of class ecowave_sim_IDE
@@ -119,6 +122,7 @@ sim2 <- sim_IDE(
   init = list(N1 = c(1, rep(0, nodes - 1)), N2 = c(rep(0, nodes - 1), 1)),
   iter = 300
 )
+
 sim2
 #> 
 #> Simulation of class ecowave_sim_IDE

@@ -49,6 +49,7 @@ Here, let's use the classical Beverton-Holt model with one species:
 
 ```{r model}
 model <- beverton_holt(1)
+
 model
 ```
 
@@ -56,6 +57,7 @@ and a normal (or Gaussian) dispersal kernel:
 
 ```{r kernel}
 kernel <- normal()
+
 kernel
 ```
 
@@ -79,6 +81,7 @@ sim1 <- sim_IDE(
   init = list(N = c(1, rep(0, nodes - 1))),
   iter = 300
 )
+
 sim1
 ```
 
@@ -100,6 +103,7 @@ sim2 <- sim_IDE(
   init = list(N1 = c(1, rep(0, nodes - 1)), N2 = c(rep(0, nodes - 1), 1)),
   iter = 300
 )
+
 sim2
 ```
 
