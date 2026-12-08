@@ -100,21 +100,15 @@ print(sim1)
 
 Plot simulation results at select time points:
 
-<p align="center">
-
 ``` r
 plot(sim1, t = c(100, 200, 300), legend = TRUE)
 ```
 
 <img src="man/figures/README-plot-sim1-1.png" alt="" width="80%" />
 
-</p>
-
 Users can simulate different combinations of population growth models
 and dispersal kernels (including user-defined models and kernels) for
 different numbers of species. For example:
-
-<p align="center">
 
 ``` r
 sim2 <- sim_IDE(
@@ -127,8 +121,6 @@ sim2 <- sim_IDE(
   iter = 300
 )
 ```
-
-</p>
 
 ``` r
 print(sim2)
