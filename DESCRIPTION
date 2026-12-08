@@ -7,14 +7,14 @@ Authors@R: c(
     person(c("Tom", "E. X."), "Miller", , "tom.miller@rice.edu", role = "aut",
            comment = c(ORCID = "0000-0003-3208-6067"))
   )
-Description: \pkg{ecowave} is an \R package for simulating and analyzing the
-    population dynamics of ecotones—zones of transition between neighboring
-    ecosystems. The package implements integrodifference equations (IDEs) in
-    which populations spread as traveling waves that collide to form ecotones.
-    Common population growth models and dispersal kernels are provided for one-
-    and two-species cases. Users can also define their own models and kernels
-    for any number of species. Methods are provided for inspecting, plotting,
-    and analyzing simulation results.
+Description: ecowave is an R package for simulating and analyzing the population
+    dynamics of ecotones—zones of transition between neighboring ecosystems. The
+    package implements integrodifference equations (IDEs) in which populations
+    spread as traveling waves that collide to form ecotones. Common population
+    growth models and dispersal kernels are provided for one- and two-species
+    cases. Users can also define their own models and kernels for any number of
+    species. Methods are provided for inspecting, plotting, and analyzing
+    simulation results.
 URL: https://github.com/kthayashi/ecowave
 BugReports: https://github.com/kthayashi/ecowave/issues
 Depends:

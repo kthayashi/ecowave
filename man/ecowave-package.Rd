@@ -6,7 +6,7 @@
 \alias{ecowave-package}
 \title{ecowave: Simulate and Analyze Population Dynamics of Ecotones}
 \description{
-\pkg{ecowave} is an \R package for simulating and analyzing the population dynamics of ecotones—zones of transition between neighboring ecosystems. The package implements integrodifference equations (IDEs) in which populations spread as traveling waves that collide to form ecotones. Common population growth models and dispersal kernels are provided for one- and two-species cases. Users can also define their own models and kernels for any number of species. Methods are provided for inspecting, plotting, and analyzing simulation results.
+ecowave is an R package for simulating and analyzing the population dynamics of ecotones—zones of transition between neighboring ecosystems. The package implements integrodifference equations (IDEs) in which populations spread as traveling waves that collide to form ecotones. Common population growth models and dispersal kernels are provided for one- and two-species cases. Users can also define their own models and kernels for any number of species. Methods are provided for inspecting, plotting, and analyzing simulation results.
 }
 \seealso{
 Useful links:
