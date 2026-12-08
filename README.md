@@ -15,8 +15,8 @@ The package implements integrodifference equations (IDEs) in which
 populations spread as traveling waves that collide to form ecotones. A
 suite of common population growth models and dispersal kernels are
 provided for one- and two-species cases. Users can also define their own
-models and kernels for an arbitrary number of species. Methods are
-provided for inspecting, plotting, and analyzing simulation results.
+models and kernels for any number of species. Methods are provided for
+inspecting, plotting, and analyzing simulation results.
 
 ## Installation
 
@@ -104,7 +104,7 @@ Plot simulation results at select time points:
 plot(sim1, t = c(100, 200, 300), legend = TRUE)
 ```
 
-<img src="man/figures/README-plot-sim1-1.png" alt="" width="100%" />
+<img src="man/figures/README-plot-sim1-1.png" alt="" width="80%" style="display: block; margin: auto;" />
 
 Users can simulate different combinations of population growth models
 and dispersal kernels (including user-defined models and kernels) for
@@ -143,4 +143,4 @@ print(sim2)
 plot(sim2, t = c(100, 200, 300), legend = TRUE)
 ```
 
-<img src="man/figures/README-plot-sim2-1.png" alt="" width="100%" />
+<img src="man/figures/README-plot-sim2-1.png" alt="" width="80%" style="display: block; margin: auto;" />
