@@ -42,24 +42,6 @@ params <- function(x) {
 
 #' @export
 #' @noRd
-`params$<-` <- function(x, name, value) {
-  UseMethod("params$<-")
-}
-
-#' @export
-#' @noRd
-`params[<-` <- function(x, i, value) {
-  UseMethod("params[<-")
-}
-
-#' @export
-#' @noRd
-`params[[<-` <- function(x, i, value) {
-  UseMethod("params[[<-")
-}
-
-#' @export
-#' @noRd
 params.ecowave_model <- function(x) {
   x[["params"]]
 }
@@ -73,27 +55,6 @@ params.ecowave_model <- function(x) {
 
 #' @export
 #' @noRd
-`params$<-.ecowave_model` <- function(x, name, value) {
-  x[["params"]][[name]] <- value
-  x
-}
-
-#' @export
-#' @noRd
-`params[<-.ecowave_model` <- function(x, i, value) {
-  x[["params"]][i] <- value
-  x
-}
-
-#' @export
-#' @noRd
-`params[[<-.ecowave_model` <- function(x, i, value) {
-  x[["params"]][[i]] <- value
-  x
-}
-
-#' @export
-#' @noRd
 params.ecowave_kernel <- function(x) {
   x[["params"]]
 }
@@ -102,26 +63,5 @@ params.ecowave_kernel <- function(x) {
 #' @noRd
 `params<-.ecowave_kernel` <- function(x, value) {
   x[["params"]] <- as.list(value)
-  x
-}
-
-#' @export
-#' @noRd
-`params$<-.ecowave_kernel` <- function(x, name, value) {
-  x[["params"]][[name]] <- value
-  x
-}
-
-#' @export
-#' @noRd
-`params[<-.ecowave_kernel` <- function(x, i, value) {
-  x[["params"]][i] <- value
-  x
-}
-
-#' @export
-#' @noRd
-`params[[<-.ecowave_kernel` <- function(x, i, value) {
-  x[["params"]][[i]] <- value
   x
 }
