@@ -2,7 +2,9 @@ ecotone_states <- function(x,
                            groups = NULL,
                            reduce = FALSE,
                            ymin = 0,
-                           ymax = Inf) {
+                           ymax = Inf,
+                           at = 0.5,
+                           silent = FALSE) {
   # x must be an object of class ecowave_sim
   checkmate::assert_class(x, classes = "ecowave_sim")
 
@@ -119,6 +121,86 @@ ecotone_states <- function(x,
     )
   }
 
+  # Compute occurrence of system(s)
+  yg_lgl <- lapply(yg, \(yi) {
+    yi_lgl <- lapply(names(yi), \(j) yi[[j]] > ymin[[j]] & yi[[j]] < ymax[[j]])
+    Reduce(`&`, yi_lgl)
+  })
 
+  # Compute occurrence of ecotone(s)
+  y_lgl <- Reduce(`&`, yg_lgl)
 
+  # at must be a numeric vector with unique elements between 0 and 1
+  at <- at %||% numeric()
+  checkmate::assert_numeric(at, lower = 0, upper = 1, unique = TRUE)
+  checkmate::assert_true(all(at > 0))
+  checkmate::assert_true(all(at < 1))
+  at <- c(0, at, 1)
+
+  # Identify locations at each time point
+  locs <- apply(y_lgl, 1, \(yi) {
+    # Identify runs of TRUE (in ecotone) or FALSE (not in ecotone)
+    runs <- rle(yi)
+    to <- cumsum(runs$lengths)
+    from <- to - runs$lengths + 1
+
+    # Identify left- and right-most indices of ecotone(s)
+    left <- from[runs$values]
+    right <- to[runs$values]
+
+    # Identify left- and right-most locations of ecotone(s)
+    x0 <- x$x[left]
+    x1 <- x$x[right]
+
+    # Count the number of ecotones
+    n <- sum(runs$values)
+
+    # Denote locations as NA when there are no ecotones
+    if (n == 0) {
+      x0 <- NA
+      x1 <- NA
+    }
+
+    # Compute locations at specified fractions
+    xp <- sapply(at, \(p) x0 + p * (x1 - x0))
+  },
+  simplify = FALSE
+  )
+
+  # Prepare data frames for each time point
+  dfs <- lapply(1:length(locs), \(i) {
+    # Extract locations as an ecotones x locations matrix
+    li <- locs[[i]]
+    if (!is.matrix(li)) {
+      li <- t(li)
+    }
+
+    # Convert matrix to a data frame
+    li <- as.data.frame(li)
+    names(li) <- paste0("x", at)
+
+    # Construct data frame of metadata
+    df <- data.frame(t = i - 1, n = nrow(li), id = 1:nrow(li))
+
+    # Bind locations to metadata
+    df <- cbind(df, li)
+
+    # Compute ecotone width
+    df$w <- df$x1 - df$x0
+
+    df
+  })
+
+  # Combine data frames across time points
+  out <- do.call(rbind, dfs)
+
+  # silent must be logical of length 1
+  checkmate::assert_logical(silent, any.missing = FALSE, len = 1)
+
+  # Report the number of ecotones found
+  if (!silent) {
+    message(max(out$n), " ecotone(s) found")
+  }
+
+  out
 }
