@@ -1,0 +1,90 @@
+ecotone_states <- function(x,
+                           groups = NULL,
+                           reduce = FALSE,
+                           ymin = 0,
+                           ymax = NULL) {
+  # x must be an object of class ecowave_sim
+  checkmate::assert_class(x, classes = "ecowave_sim")
+
+  # Extract info about state variables (not to be confused with ecotone states)
+  states <- names(x$y)
+  names(states) <- states
+
+  # groups must be a named list of character vectors
+  # groups must also have exactly one or two unique elements
+  groups <- groups %||% as.list(states)
+  checkmate::assert_list(
+    groups,
+    types = "character",
+    min.len = 1,
+    max.len = 2,
+    names = "strict",
+    unique = TRUE
+  )
+
+  # Validate elements of each group
+  for (i in 1:length(groups)) {
+    # All group elements must be unique, non-empty character strings
+    checkmate::assert_character(
+      groups[[i]],
+      any.missing = FALSE,
+      min.len = 1,
+      unique = TRUE,
+      .var.name = paste0("groups[[", i, "]]")
+    )
+
+    # All group elements must be state variables
+    checkmate::assert_subset(
+      groups[[i]],
+      states,
+      .var.name = paste0("groups[[", i, "]]")
+    )
+  }
+
+  # Extract population densities by group
+  yg <- lapply(groups, \(i) x$y[i])
+
+  # reduce must be logical of length 1
+  checkmate::assert_logical(reduce, any.missing = FALSE, len = 1)
+
+  # If specified, reduce population densities by group via summation
+  if (reduce) {
+    yg <- lapply(yg, \(x) Reduce(`+`, x))
+    yg <- lapply(names(groups), \(x) yg[x])
+    names(yg) <- names(groups)
+  }
+
+  # Extract info about system variables
+  sysvars <- unique(unlist(lapply(yg, names)))
+  names(sysvars) <- sysvars
+
+  # Capture numeric ymin in a list
+  if (is.numeric(ymin)) {
+    ymin <- lapply(sysvars, \(x) ymin)
+  }
+
+  # ymin must now be a named list of numeric elements
+  # ymin must also have the same length as sysvars
+  checkmate::assert_list(
+    ymin,
+    types = "numeric",
+    len = length(sysvars),
+    names = "strict"
+  )
+
+  # Names of ymin must match sysvars
+  checkmate::assert_permutation(names(ymin), sysvars, na.ok = FALSE)
+
+  # Validate elements of ymin
+  for (i in 1:length(ymin)) {
+    # Each element of ymin must be non-negative number
+    checkmate::assert_number(
+      ymin[[i]],
+      lower = 0,
+      .var.name = paste0("ymin[[", i, "]]")
+    )
+  }
+
+
+
+}
