@@ -6,13 +6,14 @@ ecotone_states <- function(x,
   # x must be an object of class ecowave_sim
   checkmate::assert_class(x, classes = "ecowave_sim")
 
-  # Extract info about state variables (not to be confused with ecotone states)
-  states <- names(x$y)
-  names(states) <- states
+  # Extract info about population variables (i.e., state variables elsewhere,
+  # renamed here to avoid confusion with ecotone states)
+  popvars <- names(x$y)
+  names(popvars) <- popvars
 
   # groups must be a named list of character vectors
   # groups must also have exactly one or two unique elements
-  groups <- groups %||% as.list(states)
+  groups <- groups %||% as.list(popvars)
   checkmate::assert_list(
     groups,
     types = "character",
@@ -33,10 +34,10 @@ ecotone_states <- function(x,
       .var.name = paste0("groups[[", i, "]]")
     )
 
-    # All group elements must be state variables
+    # All group elements must be population variables
     checkmate::assert_subset(
       groups[[i]],
-      states,
+      popvars,
       .var.name = paste0("groups[[", i, "]]")
     )
   }
