@@ -1,3 +1,84 @@
+#' Compute ecotone states
+#'
+#' @param x
+#' An object of class `ecowave_sim`.
+#'
+#' @param groups
+#' An optional named list of species that define the system(s) for which to
+#' compute ecotone states. May be of length 1 or 2, where names are the
+#' systems and elements are character vectors of state variable names as
+#' defined in the LHS of the model expressions. If `NULL` (the default), each
+#' species is assumed to define its own system, which only works for one- and
+#' two-species models.
+#'
+#' @param reduce
+#' Logical: reduce dimensionality of systems with multiple species by computing
+#' system-wide total population densities?
+#'
+#' @param ymin
+#' The minimum population density threshold(s) for delineating ecotones. May be
+#' a numeric vector of length 1 or a named list of said vectors, where names
+#' must match the names of state variables (or systems when `reduce = TRUE`) to
+#' which the thresholds apply.
+#'
+#' @param ymax
+#' The maximum population density threshold(s) for delineating ecotones. May be
+#' a numeric vector of length 1 or a named list of said vectors, where names
+#' must match the names of state variables (or systems when `reduce = TRUE`) to
+#' which the thresholds apply. Primarily relevant for one-species ecotones,
+#' where `ymax` might be set to some value below the equilibrium population
+#' density.
+#'
+#' @param at
+#' A numeric vector of quantiles at which to compute ecotone locations. Values
+#' must be in (`0`, `1`). For example, `at = 0.5` (the default) computes the
+#' location of the ecotone's center, in addition to both edges (i.e., `at = 0`
+#' and `at = 1`, which are always computed). Set `at = NULL` to compute
+#' locations for only the edges.
+#'
+#' @param silent
+#' Logical: silence messages and warnings produced by this function?
+#'
+#' @details
+#' Ecotones are defined here as any continuous series of nodes for which all
+#' systems (and their constituent species as defined in `groups`) have
+#' population densities greater than `ymin` and less than `ymax`. Alternatively,
+#' ecotones can be delineated in terms of system-wide total population densities
+#' by setting `reduce = TRUE`. For one-species ecotones, in which the opposing
+#' system is not explicitly considered, `ymax` can be adjusted (e.g., set to
+#' some value below the equilibrium population density) to avoid classifying the
+#' entire system as an ecotone. Multiple ecotones are possible at any given time
+#' point and are recorded with different IDs.
+#'
+#' System names in `groups` can be arbitrary, in the sense that they are not
+#' carried through to results, and can technically be omitted in many cases.
+#' However, when `reduce = TRUE`, system names in `groups` must match those in
+#' `ymin` and/or `ymax` (when these are provided as named lists).
+#'
+#' @returns
+#' A data frame with the following columns:
+#'
+#' * __t__: Time points from `0` to `iter`, where `iter` is the number of
+#' simulation iterations ran as recorded in `x`.
+#'
+#' * __n__: The number of ecotones found within each time point.
+#'
+#' * __id__: The IDs of ecotones within each time point. IDs are assigned as
+#' `1`, `2`, ... from left to right across the spatial domain. Importantly,
+#' there is no guarantee that the same ID corresponds to the same ecotone from
+#' one time point to another.
+#'
+#' * __x0, ..., x1__: Columns with the prefix `x` give ecotone locations at
+#' the corresponding quantiles. `x0` and `x1` (locations of the left and right
+#' edges, respectively) are always present. Additional columns will be present
+#' for each value of `at`.
+#'
+#' * __w__: The width (i.e., extent) of ecotones, computed as the distance
+#' between locations `x0` and `x1`.
+#'
+#' @export
+#'
+#' @examples
 ecotone_states <- function(x,
                            groups = NULL,
                            reduce = FALSE,
