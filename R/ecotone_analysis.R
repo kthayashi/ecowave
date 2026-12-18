@@ -30,14 +30,17 @@
 #' density.
 #'
 #' @param at
-#' A numeric vector of quantiles at which to compute ecotone locations. Values
+#' A numeric vector of fractions at which to compute ecotone locations. Values
 #' must be in (`0`, `1`). For example, `at = 0.5` (the default) computes the
 #' location of the ecotone's center, in addition to both edges (i.e., `at = 0`
 #' and `at = 1`, which are always computed). Set `at = NULL` to compute
 #' locations for only the edges.
 #'
-#' @param silent
-#' Logical: silence messages and warnings produced by this function?
+#' @param messages
+#' Logical: show messages produced by this function?
+#'
+#' @param warnings
+#' Logical: show warnings produced by this function?
 #'
 #' @details
 #' Ecotones are defined here as any continuous series of nodes for which all
@@ -59,7 +62,7 @@
 #' A data frame with the following columns:
 #'
 #' * __t__: Time points from `0` to `iter`, where `iter` is the number of
-#' simulation iterations ran as recorded in `x`.
+#' simulation iterations as recorded in `x`.
 #'
 #' * __n__: The number of ecotones found within each time point.
 #'
@@ -69,7 +72,7 @@
 #' one time point to another.
 #'
 #' * __x0, ..., x1__: Columns with the prefix `x` give ecotone locations at
-#' the corresponding quantiles. `x0` and `x1` (locations of the left and right
+#' the corresponding fractions. `x0` and `x1` (locations of the left and right
 #' edges, respectively) are always present. Additional columns will be present
 #' for each value of `at`.
 #'
@@ -85,7 +88,8 @@ ecotone_states <- function(x,
                            ymin = 0,
                            ymax = Inf,
                            at = 0.5,
-                           silent = FALSE) {
+                           messages = TRUE,
+                           warnings = TRUE) {
   # x must be an object of class ecowave_sim
   checkmate::assert_class(x, classes = "ecowave_sim")
 
@@ -94,7 +98,7 @@ ecotone_states <- function(x,
   popvars <- names(x$y)
   names(popvars) <- popvars
 
-  # groups must be a named list of character vectors
+  # groups must be a list of character vectors
   # groups must also have exactly one or two unique elements
   groups <- groups %||% as.list(popvars)
   checkmate::assert_list(
@@ -102,9 +106,12 @@ ecotone_states <- function(x,
     types = "character",
     min.len = 1,
     max.len = 2,
-    unique = TRUE,
-    names = "strict"
+    unique = TRUE
   )
+
+  # groups must have unique names
+  names(groups) <- names(groups) %||% paste0(".S", 1:length(groups))
+  checkmate::assert_names(names(groups), type = "strict")
 
   # Validate elements of each group
   for (i in names(groups)) {
@@ -213,7 +220,7 @@ ecotone_states <- function(x,
 
   # at must be a numeric vector with unique elements between 0 and 1
   at <- at %||% numeric()
-  checkmate::assert_numeric(at, lower = 0, upper = 1, unique = TRUE)
+  checkmate::assert_numeric(at, any.missing = FALSE, unique = TRUE)
   checkmate::assert_true(all(at > 0))
   checkmate::assert_true(all(at < 1))
   at <- c(0, at, 1)
@@ -238,8 +245,8 @@ ecotone_states <- function(x,
 
     # Denote locations as NA when there are no ecotones
     if (n == 0) {
-      x0 <- NA
-      x1 <- NA
+      x0 <- NA_real_
+      x1 <- NA_real_
     }
 
     # Compute locations at specified fractions
@@ -260,8 +267,18 @@ ecotone_states <- function(x,
     li <- as.data.frame(li)
     names(li) <- paste0("x", at)
 
+    # Count the number of ecotones
+    n <- sum(!is.na(li$x0) & !is.na(li$x1))
+
+    # Prepare ecotone IDs
+    if (n == 0) {
+      id <- NA_integer_
+    } else {
+      id <- 1:n
+    }
+
     # Construct data frame of metadata
-    df <- data.frame(t = i - 1, n = nrow(li), id = 1:nrow(li))
+    df <- data.frame(t = as.integer(i - 1), n = n, id = id)
 
     # Bind locations to metadata
     df <- cbind(df, li)
@@ -275,12 +292,16 @@ ecotone_states <- function(x,
   # Combine data frames across time points
   out <- do.call(rbind, dfs)
 
-  # silent must be logical of length 1
-  checkmate::assert_logical(silent, any.missing = FALSE, len = 1)
+  # messages and warnings must be logicals of length 1
+  checkmate::assert_logical(messages, any.missing = FALSE, len = 1)
+  checkmate::assert_logical(warnings, any.missing = FALSE, len = 1)
 
   # Report the number of ecotones found
-  if (!silent) {
-    message(max(out$n), " ecotone(s) found")
+  nmax <- max(out$n)
+  if (warnings && nmax == 0) {
+    warning("No ecotones found", call. = FALSE)
+  } else if (messages) {
+    message("Found up to ", nmax, " ecotone(s) per time point")
   }
 
   out

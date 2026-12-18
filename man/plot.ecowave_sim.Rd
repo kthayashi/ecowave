@@ -21,7 +21,7 @@
 
 \item{t}{An integer vector of time points to plot. Values must be unique from \code{0}
 (initial state) to \code{iter} (final state, the default), where \code{iter} is the
-number of simulation iterations ran as recorded in \code{x}.}
+number of simulation iterations as recorded in \code{x}.}
 
 \item{col}{A vector of line colors for each species. May be one of the following: (1)
 The name of a color palette in \link{palette.pals} (case-sensitive, default is

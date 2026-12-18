@@ -9,7 +9,7 @@
 #' @param t
 #' An integer vector of time points to plot. Values must be unique from `0`
 #' (initial state) to `iter` (final state, the default), where `iter` is the
-#' number of simulation iterations ran as recorded in `x`.
+#' number of simulation iterations as recorded in `x`.
 #'
 #' @param col
 #' A vector of line colors for each species. May be one of the following: (1)

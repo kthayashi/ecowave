@@ -11,7 +11,8 @@ ecotone_states(
   ymin = 0,
   ymax = Inf,
   at = 0.5,
-  silent = FALSE
+  messages = TRUE,
+  warnings = TRUE
 )
 }
 \arguments{
@@ -39,26 +40,28 @@ which the thresholds apply. Primarily relevant for one-species ecotones,
 where \code{ymax} might be set to some value below the equilibrium population
 density.}
 
-\item{at}{A numeric vector of quantiles at which to compute ecotone locations. Values
+\item{at}{A numeric vector of fractions at which to compute ecotone locations. Values
 must be in (\code{0}, \code{1}). For example, \code{at = 0.5} (the default) computes the
 location of the ecotone's center, in addition to both edges (i.e., \code{at = 0}
 and \code{at = 1}, which are always computed). Set \code{at = NULL} to compute
 locations for only the edges.}
 
-\item{silent}{Logical: silence messages and warnings produced by this function?}
+\item{messages}{Logical: show messages produced by this function?}
+
+\item{warnings}{Logical: show warnings produced by this function?}
 }
 \value{
 A data frame with the following columns:
 \itemize{
 \item \strong{t}: Time points from \code{0} to \code{iter}, where \code{iter} is the number of
-simulation iterations ran as recorded in \code{x}.
+simulation iterations as recorded in \code{x}.
 \item \strong{n}: The number of ecotones found within each time point.
 \item \strong{id}: The IDs of ecotones within each time point. IDs are assigned as
 \code{1}, \code{2}, ... from left to right across the spatial domain. Importantly,
 there is no guarantee that the same ID corresponds to the same ecotone from
 one time point to another.
 \item \strong{x0, ..., x1}: Columns with the prefix \code{x} give ecotone locations at
-the corresponding quantiles. \code{x0} and \code{x1} (locations of the left and right
+the corresponding fractions. \code{x0} and \code{x1} (locations of the left and right
 edges, respectively) are always present. Additional columns will be present
 for each value of \code{at}.
 \item \strong{w}: The width (i.e., extent) of ecotones, computed as the distance
