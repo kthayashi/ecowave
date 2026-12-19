@@ -306,3 +306,87 @@ ecotone_states <- function(x,
 
   out
 }
+
+#' Track ecotones
+#'
+#' @param x A data frame in the form returned by `ecotone_states()`.
+#'
+#' @returns `x`, with column `id` potentially modified.
+#' @noRd
+track_ecotones <- function(x) {
+  # Initialize output object
+  out <- x
+
+  # Get unique time points
+  times <- sort(unique(out$t))
+
+  # Initialize ecotone ID counter
+  ids <- max(0L, out$id[out$t == times[1]], na.rm = TRUE)
+
+  # Loop through time points to track ecotones
+  for (i in seq_along(times)[-1]) {
+    # Get indices for current and previous time points
+    now <- which(out$t == times[i])
+    last <- which(out$t == times[i - 1])
+
+    # Get ecotone IDs
+    ids_now <- out$id[now]
+    ids_last <- out$id[last]
+
+    # Check for existence of ecotones
+    ecotone_now <- any(!is.na(ids_now))
+    ecotone_last <- any(!is.na(ids_last))
+
+    # Branch based on existence of ecotones
+    if (ecotone_now & ecotone_last) {
+      # Compute distances between current and previous edges
+      dx0 <- sapply(out$x0[now], \(x) abs(x - out$x0[last]))
+      dx1 <- sapply(out$x1[now], \(x) abs(x - out$x1[last]))
+
+      # Compute total distances between current and previous edges
+      dx <- matrix(dx0 + dx1, nrow = length(last), ncol = length(now))
+
+      # Identify parents (i.e., nearest past ecotones)
+      nearest <- apply(dx, 2, which.min)
+      new_ids <- ids_last[nearest]
+
+      # Resolve duplicated parents based on distance from parent
+      dmin <- apply(dx, 2, min)
+      dups <- unique(nearest[duplicated(nearest)])
+      for (j in dups) {
+        # Get indices with duplicated parents
+        candidates <- which(nearest == j)
+
+        # Identify target based on minimum distance from parent
+        is_target <- dmin[candidates] == min(dmin[candidates])
+        target <- candidates[is_target]
+
+        # Clear indices for failed candidates
+        new_ids[candidates[!is_target]] <- 0L
+
+        # Clear indices for unresolved targets
+        if (length(target) > 1) {
+          new_ids[target] <- 0L
+        }
+      }
+
+      # Create new ecotone IDs as needed
+      if (any(new_ids == 0)) {
+        new_ids[new_ids == 0] <- seq_len(sum(new_ids == 0)) + ids
+      }
+
+      # Assign ecotone IDs
+      out$id[now] <- new_ids
+      ids <- max(ids, new_ids, na.rm = TRUE)
+    } else if (ecotone_now & !ecotone_last) {
+      # Create and assign new ecotone IDs
+      new_ids <- ids_now + ids
+      out$id[now] <- new_ids
+      ids <- max(ids, new_ids, na.rm = TRUE)
+    } else {
+      # Do nothing
+    }
+  }
+
+  out
+}
