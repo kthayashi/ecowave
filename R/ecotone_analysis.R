@@ -36,6 +36,9 @@
 #' and `at = 1`, which are always computed). Set `at = NULL` to compute
 #' locations for only the edges.
 #'
+#' @param track
+#' Logical: attempt to track unique ecotone identities?
+#'
 #' @param messages
 #' Logical: show messages produced by this function?
 #'
@@ -47,7 +50,7 @@
 #' systems (and their constituent species as defined in `groups`) have
 #' population densities greater than `ymin` and less than `ymax`. Alternatively,
 #' ecotones can be delineated in terms of system-wide total population densities
-#' by setting `reduce = TRUE`. For one-species ecotones, in which the opposing
+#' by setting `reduce = TRUE`. For one-species ecotones, in which an opposing
 #' system is not explicitly considered, `ymax` can be adjusted (e.g., set to
 #' some value below the equilibrium population density) to avoid classifying the
 #' entire system as an ecotone. Multiple ecotones are possible at any given time
@@ -58,26 +61,39 @@
 #' However, when `reduce = TRUE`, system names in `groups` must match those in
 #' `ymin` and/or `ymax` (when these are provided as named lists).
 #'
+#' When `track = FALSE` (the default), ecotone IDs are assigned as `1`, `2`, ...
+#' from left to right across the spatial domain within each time point. Set
+#' `track = TRUE` to implement an algorithm that attempts to track unique
+#' ecotone identities across time points. Specifically, ecotones are matched
+#' from one time point to the next based on minimizing the sum of distances
+#' between corresponding edges (`x0` and `x1`). New ecotones for which a parent
+#' does not exist in the previous time point, or whose candidate parent has a
+#' closer match, are assigned new IDs. Ecotones can also disappear, in which
+#' case their IDs are not reused for any new ecotones that subsequently emerge.
+#' This algorithm should be most reliable when the temporal and spatial
+#' resolutions of the simulation are fine relative to the rates of population
+#' spread.
+#'
 #' @returns
-#' A data frame with the following columns:
+#' `ecotone_states()` returns a data frame with the following columns:
 #'
 #' * __t__: Time points from `0` to `iter`, where `iter` is the number of
 #' simulation iterations as recorded in `x`.
 #'
 #' * __n__: The number of ecotones found within each time point.
 #'
-#' * __id__: The IDs of ecotones within each time point. IDs are assigned as
-#' `1`, `2`, ... from left to right across the spatial domain. Importantly,
+#' * __id__: The IDs of ecotones, either within time points (when
+#' `track = FALSE`) or across time points (when `track = TRUE`). Importantly,
 #' there is no guarantee that the same ID corresponds to the same ecotone from
-#' one time point to another.
+#' one time point to another, especially when `track = FALSE`.
 #'
 #' * __x0, ..., x1__: Columns with the prefix `x` give ecotone locations at
 #' the corresponding fractions. `x0` and `x1` (locations of the left and right
 #' edges, respectively) are always present. Additional columns will be present
 #' for each value of `at`.
 #'
-#' * __w__: The width (i.e., extent) of ecotones, computed as the distance
-#' between locations `x0` and `x1`.
+#' * __w__: The width of ecotones, computed as the distance between locations
+#' `x0` and `x1`.
 #'
 #' @export
 #'
@@ -88,6 +104,7 @@ ecotone_states <- function(x,
                            ymin = 0,
                            ymax = Inf,
                            at = 0.5,
+                           track = FALSE,
                            messages = TRUE,
                            warnings = TRUE) {
   # x must be an object of class ecowave_sim
@@ -164,7 +181,7 @@ ecotone_states <- function(x,
   )
 
   # Names of ymin must match sysvars
-  checkmate::assert_permutation(names(ymin), sysvars, na.ok = FALSE)
+  checkmate::assert_names(names(ymin), permutation.of = sysvars)
 
   # Validate elements of ymin
   for (i in sysvars) {
@@ -191,7 +208,7 @@ ecotone_states <- function(x,
   )
 
   # Names of ymax must match sysvars
-  checkmate::assert_permutation(names(ymax), sysvars, na.ok = FALSE)
+  checkmate::assert_names(names(ymax), permutation.of = sysvars)
 
   # Validate elements of ymax
   for (i in sysvars) {
@@ -249,7 +266,7 @@ ecotone_states <- function(x,
       x1 <- NA_real_
     }
 
-    # Compute locations at specified fractions
+    # Compute locations of edges and specified fractions
     xp <- sapply(at, \(p) x0 + p * (x1 - x0))
   },
   simplify = FALSE
@@ -291,6 +308,14 @@ ecotone_states <- function(x,
 
   # Combine data frames across time points
   out <- do.call(rbind, dfs)
+
+  # track must be logical of length 1
+  checkmate::assert_logical(track, any.missing = FALSE, len = 1)
+
+  # If specified, implement ecotone-tracking algorithm
+  if (track) {
+    out <- track_ecotones(out)
+  }
 
   # messages and warnings must be logicals of length 1
   checkmate::assert_logical(messages, any.missing = FALSE, len = 1)
