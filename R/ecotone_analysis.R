@@ -1,7 +1,10 @@
-#' Compute ecotone states
+#' Analyze states and dynamics of ecotones
 #'
 #' @param x
-#' An object of class `ecowave_sim`.
+#' For `ecotone_states()`, an object of class `ecowave_sim`.
+#'
+#' For `ecotone_dynamics()`, a data frame in the form returned by
+#' `ecotone_states()`.
 #'
 #' @param groups
 #' An optional named list of species that define the system(s) for which to
@@ -95,9 +98,13 @@
 #' * __w__: The width of ecotones, computed as the distance between locations
 #' `x0` and `x1`.
 #'
-#' @export
+#' @name ecotone_analysis
 #'
 #' @examples
+NULL
+
+#' @rdname ecotone_analysis
+#' @export
 ecotone_states <- function(x,
                            groups = NULL,
                            reduce = FALSE,
@@ -332,9 +339,44 @@ ecotone_states <- function(x,
   out
 }
 
+#' @rdname ecotone_analysis
+#' @export
+ecotone_dynamics <- function(x) {
+  # x must be a data frame of numeric (including integer) columns
+  # x must also have sufficient dimensions for analysis
+  checkmate::assert_data_frame(
+    x,
+    types = "numeric",
+    min.rows = 2,
+    min.cols = 4,
+    col.names = "strict"
+  )
+
+  # x must have columns for required metadata
+  meta <- c("t", "n", "id")
+  checkmate::assert_names(names(x), must.include = meta)
+
+  # All other columns are assumed to be ecotone states (locations or width)
+  cols <- names(x)[!(names(x) %in% meta)]
+
+  # x must have at least two unique time points
+  times <- sort(unique(x$t))
+  checkmate::assert_numeric(
+    times,
+    any.missing = FALSE,
+    min.len = 2,
+    .var.name = "sort(unique(x$t))"
+  )
+
+  # Compute time steps
+  dt <- diff(times, 1)
+
+  # ...
+}
+
 #' Track ecotones
 #'
-#' @param x A data frame in the form returned by `ecotone_states()`.
+#' @param x A data frame to be returned by `ecotone_states()`.
 #'
 #' @returns `x`, with column `id` potentially modified.
 #' @noRd
