@@ -15,7 +15,8 @@ ecotone_states(
   at = 0.5,
   track = FALSE,
   messages = TRUE,
-  warnings = TRUE
+  warnings = TRUE,
+  ...
 )
 
 ecotone_dynamics(x)
@@ -23,8 +24,7 @@ ecotone_dynamics(x)
 \arguments{
 \item{x}{For \code{ecotone_states()}, an object of class \code{ecowave_sim}.
 
-For \code{ecotone_dynamics()}, a data frame in the form returned by
-\code{ecotone_states()}.}
+For \code{ecotone_dynamics()}, a data frame as returned by \code{ecotone_states()}.}
 
 \item{groups}{An optional named list of species that define the system(s) for which to
 compute ecotone states. May be of length 1 or 2, where names are the
@@ -59,6 +59,8 @@ locations for only the edges.}
 \item{messages}{Logical: show messages produced by this function?}
 
 \item{warnings}{Logical: show warnings produced by this function?}
+
+\item{...}{Other potential arguments.}
 }
 \value{
 \code{ecotone_states()} returns a data frame with the following columns:
@@ -108,5 +110,6 @@ closer match, are assigned new IDs. Ecotones can also disappear, in which
 case their IDs are not reused for any new ecotones that subsequently emerge.
 This algorithm should be most reliable when the temporal and spatial
 resolutions of the simulation are fine relative to the rates of population
-spread.
+spread. The \link[=track_ecotones]{internal function} that implements this
+algorithm can take arguments via \code{...}.
 }

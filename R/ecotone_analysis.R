@@ -3,8 +3,7 @@
 #' @param x
 #' For `ecotone_states()`, an object of class `ecowave_sim`.
 #'
-#' For `ecotone_dynamics()`, a data frame in the form returned by
-#' `ecotone_states()`.
+#' For `ecotone_dynamics()`, a data frame as returned by `ecotone_states()`.
 #'
 #' @param groups
 #' An optional named list of species that define the system(s) for which to
@@ -48,6 +47,9 @@
 #' @param warnings
 #' Logical: show warnings produced by this function?
 #'
+#' @param ...
+#' Other potential arguments.
+#'
 #' @details
 #' Ecotones are defined here as any continuous series of nodes for which all
 #' systems (and their constituent species as defined in `groups`) have
@@ -75,7 +77,8 @@
 #' case their IDs are not reused for any new ecotones that subsequently emerge.
 #' This algorithm should be most reliable when the temporal and spatial
 #' resolutions of the simulation are fine relative to the rates of population
-#' spread.
+#' spread. The [internal function][track_ecotones()] that implements this
+#' algorithm can take arguments via `...`.
 #'
 #' @returns
 #' `ecotone_states()` returns a data frame with the following columns:
@@ -113,7 +116,8 @@ ecotone_states <- function(x,
                            at = 0.5,
                            track = FALSE,
                            messages = TRUE,
-                           warnings = TRUE) {
+                           warnings = TRUE,
+                           ...) {
   # x must be an object of class ecowave_sim
   checkmate::assert_class(x, classes = "ecowave_sim")
 
@@ -316,12 +320,15 @@ ecotone_states <- function(x,
   # Combine data frames across time points
   out <- do.call(rbind, dfs)
 
+  # Ensure results are sorted by t and id
+  out <- out[order(out$t, out$id), ]
+
   # track must be logical of length 1
   checkmate::assert_logical(track, any.missing = FALSE, len = 1)
 
   # If specified, implement ecotone-tracking algorithm
   if (track) {
-    out <- track_ecotones(out)
+    out <- track_ecotones(out, ...)
   }
 
   # messages and warnings must be logicals of length 1
@@ -374,15 +381,25 @@ ecotone_dynamics <- function(x) {
   # ...
 }
 
-#' Track ecotones
+#' Track ecotones (internal function)
 #'
-#' @param x A data frame to be returned by `ecotone_states()`.
+#' @param x A data frame as returned by [ecotone_states()].
+#' @param tol A tolerance threshold for testing equality of distances.
 #'
-#' @returns `x`, with column `id` potentially modified.
-#' @noRd
-track_ecotones <- function(x) {
+#' @returns `x`, sorted by columns `t` and `id`, with `id` potentially modified.
+#' @keywords internal
+#'
+#' @seealso [ecotone_analysis]
+track_ecotones <- function(x, tol = .Machine$double.eps^0.5) {
+  # Minimal argument checks
+  checkmate::assert_data_frame(x)
+  checkmate::assert_number(tol, lower = 0)
+
   # Initialize output object
   out <- x
+
+  # Ensure output object is sorted by t and id
+  out <- out[order(out$t, out$id), ]
 
   # Get unique time points
   times <- sort(unique(out$t))
@@ -425,17 +442,22 @@ track_ecotones <- function(x) {
         candidates <- which(nearest == j)
 
         # Identify target based on minimum distance from parent
-        is_target <- dmin[candidates] == min(dmin[candidates])
+        is_target <- abs(dmin[candidates] - min(dmin[candidates])) <= tol
         target <- candidates[is_target]
 
         # Clear indices for failed candidates
-        new_ids[candidates[!is_target]] <- 0L
+        failed <- candidates[!is_target]
+        new_ids[failed] <- 0L
 
         # Clear indices for unresolved targets
         if (length(target) > 1) {
           new_ids[target] <- 0L
         }
       }
+
+      # Clear indices for tied parents as unresolved
+      tied <- apply(dx, 2, \(x) sum(abs(x - min(x)) <= tol) > 1)
+      new_ids[tied] <- 0L
 
       # Create new ecotone IDs as needed
       if (any(new_ids == 0)) {
@@ -447,13 +469,16 @@ track_ecotones <- function(x) {
       ids <- max(ids, new_ids, na.rm = TRUE)
     } else if (ecotone_now & !ecotone_last) {
       # Create and assign new ecotone IDs
-      new_ids <- ids_now + ids
+      new_ids <- seq_along(ids_now) + ids
       out$id[now] <- new_ids
       ids <- max(ids, new_ids, na.rm = TRUE)
     } else {
       # Do nothing
     }
   }
+
+  # Sort output object by t and id again
+  out <- out[order(out$t, out$id), ]
 
   out
 }
