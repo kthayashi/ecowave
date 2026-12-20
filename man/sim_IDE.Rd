@@ -35,7 +35,7 @@ parameter value lists.}
 
 \item{iter}{The number of simulation iterations to run.}
 
-\item{tol}{The tolerance threshold below which population densities are set to 0.}
+\item{tol}{The tolerance threshold at or below which population densities are set to 0.}
 }
 \value{
 An object of class \code{ecowave_sim_IDE}.

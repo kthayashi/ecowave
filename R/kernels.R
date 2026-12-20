@@ -77,15 +77,15 @@ exponential <- function() {
 #'
 #' @note
 #' The Dirac delta function is implemented as its discrete analog, the
-#' Kronecker delta function, such that the function returns 1 when `x` is 0 (as
-#' determined by comparing against a tolerance, `tol`) and otherwise returns 0.
-#' This function can be used to simulate no dispersal.
+#' Kronecker delta function, such that the function returns 1 when `x` is
+#' exactly 0 and otherwise returns 0. This function can be used to simulate no
+#' dispersal.
 #'
 #' @export
 delta <- function() {
   ecowave_kernel(
-    alist(x = ifelse(abs(x) < tol, 1, 0)),
-    params = list(tol = .Machine$double.eps^0.5),
+    alist(x = ifelse(x == 0, 1, 0)),
+    params = list(),
     name = "Delta"
   )
 }

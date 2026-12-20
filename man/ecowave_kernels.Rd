@@ -54,9 +54,9 @@ The following kernels are provided:
 }
 \note{
 The Dirac delta function is implemented as its discrete analog, the
-Kronecker delta function, such that the function returns 1 when \code{x} is 0 (as
-determined by comparing against a tolerance, \code{tol}) and otherwise returns 0.
-This function can be used to simulate no dispersal.
+Kronecker delta function, such that the function returns 1 when \code{x} is
+exactly 0 and otherwise returns 0. This function can be used to simulate no
+dispersal.
 }
 \examples{
 # Create kernels

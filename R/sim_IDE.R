@@ -27,7 +27,7 @@
 #' The number of simulation iterations to run.
 #'
 #' @param tol
-#' The tolerance threshold below which population densities are set to 0.
+#' The tolerance threshold at or below which population densities are set to 0.
 #'
 #' @details
 #' When `model` is a system with two or more species, `kernel` and
@@ -243,9 +243,8 @@ sim_IDE <- function(model,
   # iter must be a positive integer
   checkmate::assert_integerish(iter, lower = 1, any.missing = FALSE, len = 1)
 
-  # tol must be a positive number
+  # tol must be a non-negative number
   checkmate::assert_number(tol, lower = 0)
-  checkmate::assert_true(tol > 0)
 
   # Prepare potential dispersal distances (including beyond the domain)
   d <- seq(-diam, diam, length.out = 2 * nodes - 1)
@@ -313,9 +312,8 @@ convolve_IDE <- function(G, K, tol) {
   nodes <- length(G)
   checkmate::assert_numeric(K, len = 2 * nodes - 1)
 
-  # tol must be a positive number
+  # tol must be a non-negative number
   checkmate::assert_number(tol, lower = 0)
-  checkmate::assert_true(tol > 0)
 
   # Simulate dispersal by computing the convolution of population densities (G)
   # and dispersal probabilities (K). Applying rev() to K should not be strictly
@@ -328,7 +326,7 @@ convolve_IDE <- function(G, K, tol) {
   GK <- conv[nodes:(2 * nodes - 1)]
 
   # Apply tolerance threshold to population densities
-  GK[GK < tol] <- 0
+  GK[GK <= tol] <- 0
 
   GK
 }
