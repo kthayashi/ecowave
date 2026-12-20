@@ -38,6 +38,12 @@
 #' and `at = 1`, which are always computed). Set `at = NULL` to compute
 #' locations for only the edges.
 #'
+#' @param buffer
+#' A buffer for edges of the spatial domain. At each time point, ecotones whose
+#' edges fall within any buffered region are flagged as such. For example, when
+#' `buffer = 0` (the default), ecotones are flagged only when one or both of
+#' their edges are located exactly at the edge(s) of the spatial domain.
+#'
 #' @param track
 #' Logical: attempt to track unique ecotone identities?
 #'
@@ -66,19 +72,19 @@
 #' However, when `reduce = TRUE`, system names in `groups` must match those in
 #' `ymin` and/or `ymax` (when these are provided as named lists).
 #'
-#' When `track = FALSE` (the default), ecotone IDs are assigned as `1`, `2`, ...
-#' from left to right across the spatial domain within each time point. Set
-#' `track = TRUE` to implement an algorithm that attempts to track unique
-#' ecotone identities across time points. Specifically, ecotones are matched
-#' from one time point to the next based on minimizing the sum of distances
-#' between corresponding edges (`x0` and `x1`). New ecotones for which a parent
-#' does not exist in the previous time point, or whose candidate parent has a
-#' closer match, are assigned new IDs. Ecotones can also disappear, in which
-#' case their IDs are not reused for any new ecotones that subsequently emerge.
-#' This algorithm should be most reliable when the temporal and spatial
-#' resolutions of the simulation are fine relative to the rates of population
-#' spread. The [internal function][track_ecotones()] that implements this
-#' algorithm can take arguments via `...`.
+#' When `track = FALSE`, ecotone IDs are assigned as `1`, `2`, ... from left to
+#' right across the spatial domain within each time point. Set `track = TRUE`
+#' (the default) to implement an algorithm that attempts to track unique ecotone
+#' identities across time points. Specifically, ecotone IDs are matched from one
+#' time point to the next based on minimizing the sum of distances between
+#' corresponding edges. New ecotones for which a parent does not exist in the
+#' previous time point, or whose candidate parent has a closer match, are
+#' assigned new IDs. Ecotones can also disappear, in which case their IDs are
+#' not reused for any new ecotones that subsequently emerge. This algorithm
+#' should be most reliable when the temporal and spatial resolutions of the
+#' simulation are fine relative to the rates of population spread. The
+#' [internal function][track_ecotones()] that implements this algorithm can take
+#' arguments via `...`.
 #'
 #' @returns
 #' `ecotone_states()` returns a data frame with the following columns:
@@ -86,12 +92,15 @@
 #' * __t__: Time points from `0` to `iter`, where `iter` is the number of
 #' simulation iterations as recorded in `x`.
 #'
-#' * __n__: The number of ecotones found within each time point.
+#' * __n__: The number of ecotones found at each time point.
 #'
 #' * __id__: The IDs of ecotones, either within time points (when
 #' `track = FALSE`) or across time points (when `track = TRUE`). Importantly,
 #' there is no guarantee that the same ID corresponds to the same ecotone from
 #' one time point to another, especially when `track = FALSE`.
+#'
+#' * __buffer__: Logical: whether the ecotone has reached the (buffered) edge(s)
+#' of the spatial domain at each time point.
 #'
 #' * __x0, ..., x1__: Columns with the prefix `x` give ecotone locations at
 #' the corresponding fractions. `x0` and `x1` (locations of the left and right
@@ -138,7 +147,8 @@ ecotone_states <- function(x,
                            ymin = 0,
                            ymax = Inf,
                            at = 0.5,
-                           track = FALSE,
+                           buffer = 0,
+                           track = TRUE,
                            messages = TRUE,
                            warnings = TRUE,
                            ...) {
@@ -307,6 +317,14 @@ ecotone_states <- function(x,
   simplify = FALSE
   )
 
+  # buffer must be a non-negative number no greater than the domain radius
+  checkmate::assert_number(buffer, lower = 0, upper = x$args$diam / 2)
+
+  # Identify edges of the domain with buffer
+  edges <- range(x$x)
+  edges[1] <- edges[1] + buffer
+  edges[2] <- edges[2] - buffer
+
   # Prepare data frames for each time point
   dfs <- lapply(1:length(locs), \(i) {
     # Extract locations as an ecotones x locations matrix
@@ -330,10 +348,13 @@ ecotone_states <- function(x,
     }
 
     # Construct data frame of metadata
-    df <- data.frame(t = as.integer(i - 1), n = n, id = id)
+    df <- data.frame(t = as.integer(i - 1), n = n, id = id, edge = NA)
 
     # Bind locations to metadata
     df <- cbind(df, li)
+
+    # Detect domain edges
+    df$edge <- df$x0 <= edges[1] | df$x1 >= edges[2]
 
     # Compute ecotone width
     df$w <- df$x1 - df$x0
@@ -378,14 +399,14 @@ ecotone_dynamics <- function(x) {
   # x must also have minimum dimensions as returned by ecotone_states()
   checkmate::assert_data_frame(
     x,
-    types = "numeric",
+    types = c("numeric", "logical"),
     min.rows = 2,
-    min.cols = 6,
+    min.cols = 7,
     col.names = "strict"
   )
 
   # x must have columns for required metadata
-  meta <- c("t", "n", "id")
+  meta <- c("t", "n", "id", "edge")
   checkmate::assert_names(names(x), must.include = meta)
 
   # All other columns are assumed to be ecotone states (locations or width)
@@ -422,7 +443,7 @@ ecotone_dynamics <- function(x) {
     dfs[[i]] <- xi
   }
 
-  # Combine data frames across ids
+  # Combine data frames across IDs
   out <- do.call(rbind, dfs)
 
   # Sort by t and id
