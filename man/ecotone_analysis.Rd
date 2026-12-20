@@ -79,6 +79,11 @@ for each value of \code{at}.
 \item \strong{w}: The width of ecotones, computed as the distance between locations
 \code{x0} and \code{x1}.
 }
+
+\code{ecotone_dynamics()} returns a data frame of the same form as returned by
+\code{ecotone_states()}, but columns for locations (\code{x0}, ..., \code{x1}) and width
+(\code{w}) now represent their rates of change per unit time, computed from one
+time point to the next within ecotone IDs.
 }
 \description{
 Analyze states and dynamics of ecotones
@@ -112,4 +117,25 @@ This algorithm should be most reliable when the temporal and spatial
 resolutions of the simulation are fine relative to the rates of population
 spread. The \link[=track_ecotones]{internal function} that implements this
 algorithm can take arguments via \code{...}.
+}
+\examples{
+# Two-species simulation
+diam <- 50
+nodes <- 2^10 + 1
+sim <- sim_IDE(
+  model = beverton_holt(2),
+  kernel = normal(),
+  diam = diam,
+  nodes = nodes,
+  init = list(
+    N1 = c(1, rep(0, nodes - 1)),
+    N2 = c(rep(0, nodes - 1), 1)
+  )
+)
+
+# Compute ecotone states
+states <- ecotone_states(sim)
+
+# Compute dynamics of ecotone states
+dynamics <- ecotone_dynamics(states)
 }

@@ -101,9 +101,33 @@
 #' * __w__: The width of ecotones, computed as the distance between locations
 #' `x0` and `x1`.
 #'
+#' `ecotone_dynamics()` returns a data frame of the same form as returned by
+#' `ecotone_states()`, but columns for locations (`x0`, ..., `x1`) and width
+#' (`w`) now represent their rates of change per unit time, computed from one
+#' time point to the next within ecotone IDs.
+#'
 #' @name ecotone_analysis
 #'
 #' @examples
+#' # Two-species simulation
+#' diam <- 50
+#' nodes <- 2^10 + 1
+#' sim <- sim_IDE(
+#'   model = beverton_holt(2),
+#'   kernel = normal(),
+#'   diam = diam,
+#'   nodes = nodes,
+#'   init = list(
+#'     N1 = c(1, rep(0, nodes - 1)),
+#'     N2 = c(rep(0, nodes - 1), 1)
+#'   )
+#' )
+#'
+#' # Compute ecotone states
+#' states <- ecotone_states(sim)
+#'
+#' # Compute dynamics of ecotone states
+#' dynamics <- ecotone_dynamics(states)
 NULL
 
 #' @rdname ecotone_analysis
@@ -343,6 +367,7 @@ ecotone_states <- function(x,
     message("Found up to ", nmax, " ecotone(s) per time point")
   }
 
+  row.names(out) <- NULL
   out
 }
 
@@ -350,12 +375,12 @@ ecotone_states <- function(x,
 #' @export
 ecotone_dynamics <- function(x) {
   # x must be a data frame of numeric (including integer) columns
-  # x must also have sufficient dimensions for analysis
+  # x must also have minimum dimensions as returned by ecotone_states()
   checkmate::assert_data_frame(
     x,
     types = "numeric",
     min.rows = 2,
-    min.cols = 4,
+    min.cols = 6,
     col.names = "strict"
   )
 
@@ -366,19 +391,45 @@ ecotone_dynamics <- function(x) {
   # All other columns are assumed to be ecotone states (locations or width)
   cols <- names(x)[!(names(x) %in% meta)]
 
-  # x must have at least two unique time points
-  times <- sort(unique(x$t))
-  checkmate::assert_numeric(
-    times,
-    any.missing = FALSE,
-    min.len = 2,
-    .var.name = "sort(unique(x$t))"
-  )
+  # Identify unique ecotone IDs
+  ids <- unique(x$id)
 
-  # Compute time steps
-  dt <- diff(times, 1)
+  # Loop through ids to compute ecotone dynamics
+  dfs <- list()
+  for (i in seq_along(ids)) {
+    if (is.na(ids[i])) {
+      # Get rows for which id is NA
+      xi <- x[is.na(x$id), ]
+    } else {
+      # Get rows for focal id
+      xi <- x[x$id == ids[i] & !is.na(x$id), ]
+      if (nrow(xi) == 1) {
+        # Dynamics cannot be computed for a single time point
+        xi[, cols] <- NA
+      } else {
+        # Ensure rows are ordered chronologically
+        xi <- xi[order(xi$t), ]
+        # Compute time steps
+        dt <- diff(xi$t, 1)
+        # Compute dynamics
+        xi[-1, cols] <- apply(xi[, cols], 2, \(x) diff(x, 1) / dt)
+        # Dynamics cannot be computed for the first time point
+        xi[1, cols] <- NA
+      }
+    }
 
-  # ...
+    # Add focal rows to list
+    dfs[[i]] <- xi
+  }
+
+  # Combine data frames across ids
+  out <- do.call(rbind, dfs)
+
+  # Sort by t and id
+  out <- out[order(out$t, out$id), ]
+
+  row.names(out) <- NULL
+  out
 }
 
 #' Track ecotones (internal function)
