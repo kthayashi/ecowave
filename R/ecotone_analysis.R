@@ -113,15 +113,15 @@
 #' * __id__: The IDs of ecotones, either within time points (when
 #' `track = FALSE`) or across time points (when `track = TRUE`). Importantly,
 #' there is no guarantee that the same ID corresponds to the same ecotone from
-#' one time point to another, especially when `track = FALSE`.
+#' one time point to another, particularly when `track = FALSE`.
 #'
 #' * __buffer__: Logical: whether the ecotone has reached the (buffered) edge(s)
 #' of the spatial domain at each time point.
 #'
 #' * __x0, ..., x1__: Columns with the prefix `x` give ecotone locations at
 #' the corresponding fractions. `x0` and `x1` (locations of the left and right
-#' edges, respectively) are always present. Additional columns will be present
-#' for each value of `at`.
+#' edges, respectively) are always included. Additional columns will be
+#' included for each value of `at`.
 #'
 #' * __w__: The width of ecotones, computed as the distance between locations
 #' `x0` and `x1`.
@@ -625,7 +625,7 @@ track_ecotones <- function(x, tol = .Machine$double.eps^0.5) {
         }
       }
 
-      # Clear indices for tied parents as unresolved
+      # Clear indices for tied parents (masked by which.min) as unresolved
       tied <- apply(dx, 2, \(x) sum(abs(x - min(x)) <= tol) > 1)
       new_ids[tied] <- 0L
 
@@ -697,5 +697,7 @@ asymp <- function(x, n, dx, tol) {
   x_asymp <- x[(i - 1):len]
 
   # Return mean of asymptotic values
+  # na.rm = TRUE is not needed here because segments containing NAs cannot be
+  # reliably tested for asymptotic values
   mean(x_asymp)
 }

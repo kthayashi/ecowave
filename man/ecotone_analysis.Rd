@@ -96,13 +96,13 @@ simulation iterations as recorded in \code{x}.
 \item \strong{id}: The IDs of ecotones, either within time points (when
 \code{track = FALSE}) or across time points (when \code{track = TRUE}). Importantly,
 there is no guarantee that the same ID corresponds to the same ecotone from
-one time point to another, especially when \code{track = FALSE}.
+one time point to another, particularly when \code{track = FALSE}.
 \item \strong{buffer}: Logical: whether the ecotone has reached the (buffered) edge(s)
 of the spatial domain at each time point.
 \item \strong{x0, ..., x1}: Columns with the prefix \code{x} give ecotone locations at
 the corresponding fractions. \code{x0} and \code{x1} (locations of the left and right
-edges, respectively) are always present. Additional columns will be present
-for each value of \code{at}.
+edges, respectively) are always included. Additional columns will be
+included for each value of \code{at}.
 \item \strong{w}: The width of ecotones, computed as the distance between locations
 \code{x0} and \code{x1}.
 }
