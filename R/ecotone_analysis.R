@@ -57,15 +57,23 @@
 #' @param ...
 #' Other potential arguments.
 #'
-#' @param n The minimum number of subsequent values to compare against in
-#' testing for (approximately) asymptotic values.
+#' @param n
+#' The minimum number of subsequent values to compare against in testing for
+#' (approximately) asymptotic values.
 #'
-#' @param dx The step size within which values are considered to be
-#' (approximately) asymptotic. This should generally be the distance between
-#' nodes in the spatial domain.
+#' @param warmup
+#' The number of time steps at the start of each ecotone to ignore in testing
+#' for (approximately) asymptotic values.
 #'
-#' @param tol A tolerance threshold added to `dx` in testing for (approximately)
-#' asymptotic values.
+#' @param dx
+#' The step size within which values are considered to be (approximately)
+#' asymptotic. This should generally be the distance between nodes in the
+#' spatial domain, which is provided as an attribute of the same name in data
+#' frames returned by `ecotone_states()`.
+#'
+#' @param tol
+#' A tolerance threshold added to `dx` in testing for (approximately) asymptotic
+#' values.
 #'
 #' @details
 #' Ecotones are defined here as any continuous series of nodes for which all
@@ -507,6 +515,7 @@ ecotone_dynamics <- function(x) {
 #' @export
 ecotone_dynamics_asymptotic <- function(x,
                                         n = 10,
+                                        warmup = 0,
                                         dx = attr(x, "dx"),
                                         tol = .Machine$double.eps^0.5) {
   # Compute ecotone dynamics
@@ -519,6 +528,9 @@ ecotone_dynamics_asymptotic <- function(x,
 
   # n must be a positive integer
   checkmate::assert_integerish(n, lower = 1, any.missing = FALSE, len = 1)
+
+  # warmup must be a non-negative integer
+  checkmate::assert_integerish(warmup, lower = 0, any.missing = FALSE, len = 1)
 
   # dx must be a positive number
   checkmate::assert_number(dx, lower = 0)
@@ -540,9 +552,10 @@ ecotone_dynamics_asymptotic <- function(x,
   # Detection of missings is included for both edge and id for redundancy
   d <- d[!d$edge & !is.na(d$edge) & !is.na(d$id), ]
 
-  # Compute asymptotic dynamics for each id and variable
+  # Compute asymptotic dynamics, excluding warmup, for each id and variable
   out <- sapply(ids, \(i) {
     di <- d[d$id == i, ]
+    di <- di[seq_len(nrow(di)) > warmup, ]
     sapply(cols, \(j) {
       asymp(di[[j]], n = n, dx = ifelse(j == "w", 2 * dx, dx), tol = tol)
     })

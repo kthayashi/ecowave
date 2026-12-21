@@ -26,6 +26,7 @@ ecotone_dynamics(x)
 ecotone_dynamics_asymptotic(
   x,
   n = 10,
+  warmup = 0,
   dx = attr(x, "dx"),
   tol = .Machine$double.eps^0.5
 )
@@ -77,15 +78,19 @@ their edges are located exactly at the edge(s) of the spatial domain.}
 
 \item{...}{Other potential arguments.}
 
-\item{n}{The minimum number of subsequent values to compare against in
-testing for (approximately) asymptotic values.}
+\item{n}{The minimum number of subsequent values to compare against in testing for
+(approximately) asymptotic values.}
 
-\item{dx}{The step size within which values are considered to be
-(approximately) asymptotic. This should generally be the distance between
-nodes in the spatial domain.}
+\item{warmup}{The number of time steps at the start of each ecotone to ignore in testing
+for (approximately) asymptotic values.}
 
-\item{tol}{A tolerance threshold added to \code{dx} in testing for (approximately)
-asymptotic values.}
+\item{dx}{The step size within which values are considered to be (approximately)
+asymptotic. This should generally be the distance between nodes in the
+spatial domain, which is provided as an attribute of the same name in data
+frames returned by \code{ecotone_states()}.}
+
+\item{tol}{A tolerance threshold added to \code{dx} in testing for (approximately) asymptotic
+values.}
 }
 \value{
 \code{ecotone_states()} returns a data frame with the following columns:
