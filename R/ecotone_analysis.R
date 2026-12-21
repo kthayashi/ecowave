@@ -3,7 +3,8 @@
 #' @param x
 #' For `ecotone_states()`, an object of class `ecowave_sim`.
 #'
-#' For `ecotone_dynamics()`, a data frame as returned by `ecotone_states()`.
+#' For `ecotone_dynamics()` and `ecotone_dynamics_asymptotic()`, a data frame as
+#' returned by `ecotone_states()`.
 #'
 #' @param groups
 #' An optional named list of species that define the system(s) for which to
@@ -56,6 +57,16 @@
 #' @param ...
 #' Other potential arguments.
 #'
+#' @param n The minimum number of subsequent values to compare against in
+#' testing for (approximately) asymptotic values.
+#'
+#' @param dx The step size within which values are considered to be
+#' (approximately) asymptotic. This should generally be the distance between
+#' nodes in the spatial domain.
+#'
+#' @param tol A tolerance threshold added to `dx` in testing for (approximately)
+#' asymptotic values.
+#'
 #' @details
 #' Ecotones are defined here as any continuous series of nodes for which all
 #' systems (and their constituent species as defined in `groups`) have
@@ -86,6 +97,11 @@
 #' [internal function][track_ecotones()] that implements this algorithm can take
 #' arguments via `...`.
 #'
+#' `ecotone_dynamics()` and `ecotone_dynamics_asymptotic()` compute dynamics
+#' within each ecotone ID. That is, they expect states to have been computed
+#' with `track = TRUE`. Alternatively (or in addition), manually confirm that
+#' ecotone IDs uniquely identify ecotones, or that only one ecotone exists.
+#'
 #' @returns
 #' `ecotone_states()` returns a data frame with the following columns:
 #'
@@ -110,10 +126,19 @@
 #' * __w__: The width of ecotones, computed as the distance between locations
 #' `x0` and `x1`.
 #'
+#' This data frame also has an attribute, `dx`, which stores the distance
+#' between nodes in the spatial domain for convenience.
+#'
 #' `ecotone_dynamics()` returns a data frame of the same form as returned by
 #' `ecotone_states()`, but columns for locations (`x0`, ..., `x1`) and width
 #' (`w`) now represent their rates of change per unit time, computed from one
 #' time point to the next within ecotone IDs.
+#'
+#' `ecotone_dynamics_asymptotic()` returns a numeric matrix of (approximately)
+#' asymptotic values estimated for ecotone quantities (`x0`, ..., `x1`, `w`)
+#' within ecotone IDs, where rows are IDs and columns are quantities. Rows and
+#' columns are named. Matrix elements for which asymptotic values were not found
+#' (or could not be estimated) are `NA`.
 #'
 #' @name ecotone_analysis
 #'
@@ -137,6 +162,9 @@
 #'
 #' # Compute dynamics of ecotone states
 #' dynamics <- ecotone_dynamics(states)
+#'
+#' # Alternatively, compute (approximately) asymptotic dynamics
+#' dynamics_asymptotic <- ecotone_dynamics_asymptotic(states)
 NULL
 
 #' @rdname ecotone_analysis
@@ -388,6 +416,9 @@ ecotone_states <- function(x,
     message("Found up to ", nmax, " ecotone(s) per time point")
   }
 
+  # Store grid spacing as attribute
+  attr(out, "dx") <- unique(diff(x$x, 1))
+
   row.names(out) <- NULL
   out
 }
@@ -409,8 +440,27 @@ ecotone_dynamics <- function(x) {
   meta <- c("t", "n", "id", "edge")
   checkmate::assert_names(names(x), must.include = meta)
 
-  # All other columns are assumed to be ecotone states (locations or width)
+  # All other columns must be ecotone states with compliant names
   cols <- names(x)[!(names(x) %in% meta)]
+
+  cols_var_name <- paste0(
+    "names(x)[!(names(x) %in% c(",
+    paste0("\"", meta, "\"", collapse = ", "),
+    "))]"
+  )
+
+  checkmate::assert_character(
+    cols,
+    pattern = "^(x(0|1|0\\.[0-9]*[1-9])|w)$",
+    .var.name = cols_var_name
+  )
+
+  # The following ecotone state columns are required
+  checkmate::assert_names(
+    cols,
+    must.include = c("x0", "x1", "w"),
+    .var.name = cols_var_name
+  )
 
   # Identify unique ecotone IDs
   ids <- unique(x$id)
@@ -426,7 +476,7 @@ ecotone_dynamics <- function(x) {
       xi <- x[x$id == ids[i] & !is.na(x$id), ]
       if (nrow(xi) == 1) {
         # Dynamics cannot be computed for a single time point
-        xi[, cols] <- NA
+        xi[, cols] <- NA_real_
       } else {
         # Ensure rows are ordered chronologically
         xi <- xi[order(xi$t), ]
@@ -435,7 +485,7 @@ ecotone_dynamics <- function(x) {
         # Compute dynamics
         xi[-1, cols] <- apply(xi[, cols], 2, \(x) diff(x, 1) / dt)
         # Dynamics cannot be computed for the first time point
-        xi[1, cols] <- NA
+        xi[1, cols] <- NA_real_
       }
     }
 
@@ -451,6 +501,54 @@ ecotone_dynamics <- function(x) {
 
   row.names(out) <- NULL
   out
+}
+
+#' @rdname ecotone_analysis
+#' @export
+ecotone_dynamics_asymptotic <- function(x,
+                                        n = 10,
+                                        dx = attr(x, "dx"),
+                                        tol = .Machine$double.eps^0.5) {
+  # Compute ecotone dynamics
+  d <- ecotone_dynamics(x)
+
+  # Stop if no ecotones were found
+  if (max(d$n) == 0) {
+    stop("No ecotones found", call. = FALSE)
+  }
+
+  # n must be a positive integer
+  checkmate::assert_integerish(n, lower = 1, any.missing = FALSE, len = 1)
+
+  # dx must be a positive number
+  checkmate::assert_number(dx, lower = 0)
+  checkmate::assert_true(dx > 0)
+
+  # tol must be a non-negative number
+  checkmate::assert_number(tol, lower = 0)
+
+  # Get names of ecotone state variable columns
+  meta <- c("t", "n", "id", "edge")
+  cols <- names(d)[!(names(d) %in% meta)]
+  names(cols) <- cols
+
+  # Identify unique ecotone IDs
+  ids <- sort(unique(d$id))
+  names(ids) <- ids
+
+  # Subset data to ecotones that are not at (buffered) edges
+  # Detection of missings is included for both edge and id for redundancy
+  d <- d[!d$edge & !is.na(d$edge) & !is.na(d$id), ]
+
+  # Compute asymptotic dynamics for each id and variable
+  out <- sapply(ids, \(i) {
+    di <- d[d$id == i, ]
+    sapply(cols, \(j) {
+      asymp(di[[j]], n = n, dx = ifelse(j == "w", 2 * dx, dx), tol = tol)
+    })
+  })
+
+  t(out)
 }
 
 #' Track ecotones (internal function)
@@ -494,7 +592,7 @@ track_ecotones <- function(x, tol = .Machine$double.eps^0.5) {
     ecotone_last <- any(!is.na(ids_last))
 
     # Branch based on existence of ecotones
-    if (ecotone_now & ecotone_last) {
+    if (ecotone_now && ecotone_last) {
       # Compute distances between current and previous edges
       dx0 <- sapply(out$x0[now], \(x) abs(x - out$x0[last]))
       dx1 <- sapply(out$x1[now], \(x) abs(x - out$x1[last]))
@@ -539,7 +637,7 @@ track_ecotones <- function(x, tol = .Machine$double.eps^0.5) {
       # Assign ecotone IDs
       out$id[now] <- new_ids
       ids <- max(ids, new_ids, na.rm = TRUE)
-    } else if (ecotone_now & !ecotone_last) {
+    } else if (ecotone_now && !ecotone_last) {
       # Create and assign new ecotone IDs
       new_ids <- seq_along(ids_now) + ids
       out$id[now] <- new_ids
@@ -553,4 +651,51 @@ track_ecotones <- function(x, tol = .Machine$double.eps^0.5) {
   out <- out[order(out$t, out$id), ]
 
   out
+}
+
+#' Estimate the (approximately) asymptotic value of a vector
+#'
+#' @param x A numeric vector.
+#' @inheritParams ecotone_analysis
+#'
+#' @returns
+#' If an asymptotic value is found, a numeric vector of length 1 that is the
+#' estimated (mean) asymptotic value of `x`. If not, `NA`.
+#'
+#' @noRd
+asymp <- function(x, n, dx, tol) {
+  # Minimal argument checks
+  checkmate::assert_numeric(x)
+  checkmate::assert_integerish(n, lower = 1, any.missing = FALSE, len = 1)
+  checkmate::assert_number(dx, lower = 0)
+  checkmate::assert_true(dx > 0)
+  checkmate::assert_number(tol, lower = 0)
+
+  # Get the number of elements in x
+  len <- length(x)
+
+  # Loop through elements to find the start of asymptotic values
+  i <- 1
+  is_asymptotic <- FALSE
+  while ((i + n) <= len && !is_asymptotic) {
+    if (!is.na(x[i])) {
+      # Test approximate equality with all later elements
+      # Keeping alternative (less strict) test as a comment for reference
+      # is_asymptotic <- all(abs(x[i] - x[(i + 1):len]) <= (dx + tol))
+      is_asymptotic <- (max(x[i:len]) - min(x[i:len])) <= (dx + tol)
+      is_asymptotic <- ifelse(is.na(is_asymptotic), FALSE, is_asymptotic)
+    }
+    i <- i + 1
+  }
+
+  # Return NA if asymptotic values were not found
+  if (!is_asymptotic) {
+    return(NA_real_)
+  }
+
+  # Get asymptotic values of x
+  x_asymp <- x[(i - 1):len]
+
+  # Return mean of asymptotic values
+  mean(x_asymp)
 }

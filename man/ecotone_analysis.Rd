@@ -4,6 +4,7 @@
 \alias{ecotone_analysis}
 \alias{ecotone_states}
 \alias{ecotone_dynamics}
+\alias{ecotone_dynamics_asymptotic}
 \title{Analyze states and dynamics of ecotones}
 \usage{
 ecotone_states(
@@ -13,18 +14,27 @@ ecotone_states(
   ymin = 0,
   ymax = Inf,
   at = 0.5,
-  track = FALSE,
+  buffer = 0,
+  track = TRUE,
   messages = TRUE,
   warnings = TRUE,
   ...
 )
 
 ecotone_dynamics(x)
+
+ecotone_dynamics_asymptotic(
+  x,
+  n = 10,
+  dx = attr(x, "dx"),
+  tol = .Machine$double.eps^0.5
+)
 }
 \arguments{
 \item{x}{For \code{ecotone_states()}, an object of class \code{ecowave_sim}.
 
-For \code{ecotone_dynamics()}, a data frame as returned by \code{ecotone_states()}.}
+For \code{ecotone_dynamics()} and \code{ecotone_dynamics_asymptotic()}, a data frame as
+returned by \code{ecotone_states()}.}
 
 \item{groups}{An optional named list of species that define the system(s) for which to
 compute ecotone states. May be of length 1 or 2, where names are the
@@ -54,6 +64,11 @@ location of the ecotone's center, in addition to both edges (i.e., \code{at = 0}
 and \code{at = 1}, which are always computed). Set \code{at = NULL} to compute
 locations for only the edges.}
 
+\item{buffer}{A buffer for edges of the spatial domain. At each time point, ecotones whose
+edges fall within any buffered region are flagged as such. For example, when
+\code{buffer = 0} (the default), ecotones are flagged only when one or both of
+their edges are located exactly at the edge(s) of the spatial domain.}
+
 \item{track}{Logical: attempt to track unique ecotone identities?}
 
 \item{messages}{Logical: show messages produced by this function?}
@@ -61,17 +76,29 @@ locations for only the edges.}
 \item{warnings}{Logical: show warnings produced by this function?}
 
 \item{...}{Other potential arguments.}
+
+\item{n}{The minimum number of subsequent values to compare against in
+testing for (approximately) asymptotic values.}
+
+\item{dx}{The step size within which values are considered to be
+(approximately) asymptotic. This should generally be the distance between
+nodes in the spatial domain.}
+
+\item{tol}{A tolerance threshold added to \code{dx} in testing for (approximately)
+asymptotic values.}
 }
 \value{
 \code{ecotone_states()} returns a data frame with the following columns:
 \itemize{
 \item \strong{t}: Time points from \code{0} to \code{iter}, where \code{iter} is the number of
 simulation iterations as recorded in \code{x}.
-\item \strong{n}: The number of ecotones found within each time point.
+\item \strong{n}: The number of ecotones found at each time point.
 \item \strong{id}: The IDs of ecotones, either within time points (when
 \code{track = FALSE}) or across time points (when \code{track = TRUE}). Importantly,
 there is no guarantee that the same ID corresponds to the same ecotone from
 one time point to another, especially when \code{track = FALSE}.
+\item \strong{buffer}: Logical: whether the ecotone has reached the (buffered) edge(s)
+of the spatial domain at each time point.
 \item \strong{x0, ..., x1}: Columns with the prefix \code{x} give ecotone locations at
 the corresponding fractions. \code{x0} and \code{x1} (locations of the left and right
 edges, respectively) are always present. Additional columns will be present
@@ -80,10 +107,19 @@ for each value of \code{at}.
 \code{x0} and \code{x1}.
 }
 
+This data frame also has an attribute, \code{dx}, which stores the distance
+between nodes in the spatial domain for convenience.
+
 \code{ecotone_dynamics()} returns a data frame of the same form as returned by
 \code{ecotone_states()}, but columns for locations (\code{x0}, ..., \code{x1}) and width
 (\code{w}) now represent their rates of change per unit time, computed from one
 time point to the next within ecotone IDs.
+
+\code{ecotone_dynamics_asymptotic()} returns a numeric matrix of (approximately)
+asymptotic values estimated for ecotone quantities (\code{x0}, ..., \code{x1}, \code{w})
+within ecotone IDs, where rows are IDs and columns are quantities. Rows and
+columns are named. Matrix elements for which asymptotic values were not found
+(or could not be estimated) are \code{NA}.
 }
 \description{
 Analyze states and dynamics of ecotones
@@ -104,19 +140,24 @@ carried through to results, and can technically be omitted in many cases.
 However, when \code{reduce = TRUE}, system names in \code{groups} must match those in
 \code{ymin} and/or \code{ymax} (when these are provided as named lists).
 
-When \code{track = FALSE} (the default), ecotone IDs are assigned as \code{1}, \code{2}, ...
-from left to right across the spatial domain within each time point. Set
-\code{track = TRUE} to implement an algorithm that attempts to track unique
-ecotone identities across time points. Specifically, ecotones are matched
-from one time point to the next based on minimizing the sum of distances
-between corresponding edges (\code{x0} and \code{x1}). New ecotones for which a parent
-does not exist in the previous time point, or whose candidate parent has a
-closer match, are assigned new IDs. Ecotones can also disappear, in which
-case their IDs are not reused for any new ecotones that subsequently emerge.
-This algorithm should be most reliable when the temporal and spatial
-resolutions of the simulation are fine relative to the rates of population
-spread. The \link[=track_ecotones]{internal function} that implements this
-algorithm can take arguments via \code{...}.
+When \code{track = FALSE}, ecotone IDs are assigned as \code{1}, \code{2}, ... from left to
+right across the spatial domain within each time point. Set \code{track = TRUE}
+(the default) to implement an algorithm that attempts to track unique ecotone
+identities across time points. Specifically, ecotone IDs are matched from one
+time point to the next based on minimizing the sum of distances between
+corresponding edges. New ecotones for which a parent does not exist in the
+previous time point, or whose candidate parent has a closer match, are
+assigned new IDs. Ecotones can also disappear, in which case their IDs are
+not reused for any new ecotones that subsequently emerge. This algorithm
+should be most reliable when the temporal and spatial resolutions of the
+simulation are fine relative to the rates of population spread. The
+\link[=track_ecotones]{internal function} that implements this algorithm can take
+arguments via \code{...}.
+
+\code{ecotone_dynamics()} and \code{ecotone_dynamics_asymptotic()} compute dynamics
+within each ecotone ID. That is, they expect states to have been computed
+with \code{track = TRUE}. Alternatively (or in addition), manually confirm that
+ecotone IDs uniquely identify ecotones, or that only one ecotone exists.
 }
 \examples{
 # Two-species simulation
@@ -138,4 +179,7 @@ states <- ecotone_states(sim)
 
 # Compute dynamics of ecotone states
 dynamics <- ecotone_dynamics(states)
+
+# Alternatively, compute (approximately) asymptotic dynamics
+dynamics_asymptotic <- ecotone_dynamics_asymptotic(states)
 }
