@@ -424,8 +424,8 @@ ecotone_states <- function(x,
     message("Found up to ", nmax, " ecotone(s) per time point")
   }
 
-  # Store grid spacing as attribute
-  attr(out, "dx") <- unique(diff(x$x, 1))
+  # Store grid spacing (i.e., distance between nodes) as attribute
+  attr(out, "dx") <- x$args$diam / (x$args$nodes - 1)
 
   row.names(out) <- NULL
   out
