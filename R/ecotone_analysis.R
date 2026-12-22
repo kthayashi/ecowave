@@ -532,9 +532,8 @@ ecotone_dynamics_asymptotic <- function(x,
   # warmup must be a non-negative integer
   checkmate::assert_integerish(warmup, lower = 0, any.missing = FALSE, len = 1)
 
-  # dx must be a positive number
+  # dx must be a non-negative number
   checkmate::assert_number(dx, lower = 0)
-  checkmate::assert_true(dx > 0)
 
   # tol must be a non-negative number
   checkmate::assert_number(tol, lower = 0)
@@ -557,7 +556,14 @@ ecotone_dynamics_asymptotic <- function(x,
     di <- d[d$id == i, ]
     di <- di[seq_len(nrow(di)) > warmup, ]
     sapply(cols, \(j) {
-      asymp(di[[j]], n = n, dx = ifelse(j == "w", 2 * dx, dx), tol = tol)
+      # Try strict test first
+      val <- asymp(di[[j]], n = n, dx = 0, tol = tol)
+      # Fall back to more permissive test if needed
+      if (is.na(val)) {
+        dxj <- ifelse(j == "w", 2 * dx, dx)
+        val <- asymp(di[[j]], n = n, dx = dxj, tol = tol)
+      }
+      val
     })
   })
 
@@ -681,7 +687,6 @@ asymp <- function(x, n, dx, tol) {
   checkmate::assert_numeric(x)
   checkmate::assert_integerish(n, lower = 1, any.missing = FALSE, len = 1)
   checkmate::assert_number(dx, lower = 0)
-  checkmate::assert_true(dx > 0)
   checkmate::assert_number(tol, lower = 0)
 
   # Get the number of elements in x
